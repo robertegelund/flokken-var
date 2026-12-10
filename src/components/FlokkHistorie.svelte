@@ -49,7 +49,7 @@
                 <span class="historie-valgt-kategori"> {valgtHistorieKategori} | </span>
             {/each}
         </div>
-        <div class="historie-delt-dato">{new Date(historieData.publishedAt).toString().slice(4,15)}</div>
+        <div class="historie-delt-dato"><time datetime={historieData.publishedAt}>{new Date(historieData.publishedAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short", year: "numeric" })}</time></div>
     </button>
 
     {#if erApen}

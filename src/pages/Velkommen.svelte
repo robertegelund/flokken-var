@@ -16,7 +16,12 @@
 <style>
     .velkomstside {
         width: 100%;
-        height: 100%;
+        /* min-height i stedet for height: på lave skjermer (mobil i liggende
+           format, 200 % zoom) vokser siden i stedet for at overskriften kuttes
+           over toppen av vinduet (WCAG 1.4.10 Dynamisk tilpasning). */
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 2rem 0;
         background-image: url("../images/per.jpg");
         background-size: cover;
         filter: opacity(0.95);
@@ -28,7 +33,7 @@
     }
 
     .velkomstside span {
-        color: #bbb;
+        color: #ccc;
         text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
     }
 
@@ -37,7 +42,7 @@
         font-size: clamp(5rem, 2rem + 10vw, 15rem);
         text-align: center;
         text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-        background-color: rgba(0, 0, 0, 0.25);
+        background-color: rgba(0, 0, 0, 0.65);
         padding: 0.5rem 2.5rem;
         border-radius: 0.3rem;
     }
@@ -47,7 +52,7 @@
         font-size: clamp(2rem, 1.3rem + 1.4vw, 4rem);
         margin: 2rem;
         padding: 2rem 3rem;
-        background-color: rgba(0, 0, 0, 0.5);
+        background-color: rgba(0, 0, 0, 0.7);
         border-radius: 0.2rem;
         letter-spacing: 0.05rem;
         line-height: 1.5;
