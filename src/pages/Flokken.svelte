@@ -2,7 +2,7 @@
     import { onMount } from "svelte"
     import Hovedmeny from "../components/Hovedmeny.svelte"
     import FlokkMedlemmer from "../components/FlokkMedlemmer.svelte"
-    import { hentFlokkMedlemmer, velgFlokk } from "../utils/flokk-handtering.js"
+    import { hentFlokkMedlemmer, velgFlokk, sokIFlokk } from "../utils/flokk-handtering.js"
     import { rute, naviger, settSokIUrl, lenkeKlikk } from "../utils/router.js"
 
     const flokkValg = [
@@ -23,7 +23,7 @@
         henterFlokkMedlemmer = false
     })
 
-    $: valgtFlokk = sokeord.length === 0 ? velgFlokk(flokkMedlemmer, aktivFlokk) : velgFlokk(flokkMedlemmer, sokeord)
+    $: valgtFlokk = sokeord.length === 0 ? velgFlokk(flokkMedlemmer, aktivFlokk) : sokIFlokk(flokkMedlemmer, sokeord)
 
     const oppdaterSokeord = (event) => settSokIUrl(event.target.value)
     const fokuserSok = () => {
