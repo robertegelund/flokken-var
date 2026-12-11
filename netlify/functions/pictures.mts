@@ -7,10 +7,9 @@ const tillatteFiltyper: Record<string, string> = {
   "image/webp": "webp",
 };
 
-const lagNokkel = (contentType: string) => {
-  const extension = tillatteFiltyper[contentType] || "bin";
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
-};
+// Kalles kun etter at contentType er validert mot tillatteFiltyper.
+const lagNokkel = (contentType: string) =>
+  `${Date.now()}-${Math.random().toString(36).slice(2)}.${tillatteFiltyper[contentType]}`;
 
 export default async (req: Request, context: Context) => {
   const store = getStore("pictures");
