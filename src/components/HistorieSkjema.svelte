@@ -33,6 +33,7 @@
         }
 
         senderInn = true
+        historienErDelt = false
 
         let historieBildeUrl = ""
         if (historieBildeFil) {
@@ -44,10 +45,24 @@
             }
         }
 
-        historienErDelt = await lagreHistorie(historieTittel.trim(), historieInnhold.trim(), valgteHistorieKategorier, historieBildeBeskrivelse.trim(), historieBildeUrl)
+        // Bildebeskrivelsen sendes bare med når det faktisk er et bilde.
+        const bildebeskrivelse = historieBildeUrl ? historieBildeBeskrivelse.trim() : ""
+        historienErDelt = await lagreHistorie(historieTittel.trim(), historieInnhold.trim(), valgteHistorieKategorier, bildebeskrivelse, historieBildeUrl)
         senderInn = false
-        if (historienErDelt) onHistorieDelt()
+        if (historienErDelt) {
+            tomSkjema()
+            onHistorieDelt()
+        }
         else feilmelding = "Kunne ikke dele historien. Prøv igjen."
+    }
+
+    // Etter vellykket deling tømmes skjemaet, slik at en ny historie kan deles.
+    const tomSkjema = () => {
+        historieTittel = ""
+        historieInnhold = ""
+        valgteHistorieKategorier = ["Familie"]
+        files = new DataTransfer().files
+        historieBildeBeskrivelse = ""
     }
 </script>
 
@@ -75,10 +90,9 @@
                 <input id="historie-bilde-beskrivelse" bind:value={historieBildeBeskrivelse} autocomplete="off" placeholder="F.eks. «To venner som ler sammen utendørs»">
             {/if}
 
-        {#if !historienErDelt}
-            <button disabled={senderInn}>{senderInn ? "Deler historien …" : "Del din historie"}</button>
-        {:else}
-            <p class="historie-er-delt" aria-live="polite"><b>Historien din er delt. Klikk Historier øverst for å se den.</b></p>
+        <button disabled={senderInn}>{senderInn ? "Deler historien …" : "Del din historie"}</button>
+        {#if historienErDelt}
+            <p class="historie-er-delt" aria-live="polite"><b>Historien din er delt. Klikk Flokkhistorier øverst for å se den.</b></p>
         {/if}
 </form>
 
