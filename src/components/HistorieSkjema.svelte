@@ -9,7 +9,7 @@
     $: historieBildeFil = files?.[0]
     let historieBildeBeskrivelse = ""
     let historienErDelt = false
-    let opplastingFeil = ""
+    let feilmelding = ""
     let senderInn = false
     const tillatteFiltyper = ["image/jpeg", "image/png", "image/webp"]
     const maksFilstorrelse = 5 * 1024 * 1024
@@ -25,8 +25,10 @@
     }
 
     const sendInnHistorie = async () => {
-        opplastingFeil = historieBildeFil ? validerHistorieBilde(historieBildeFil) : ""
-        if (opplastingFeil) {
+        feilmelding = valgteHistorieKategorier.length === 0
+            ? "Velg minst én historiekategori."
+            : historieBildeFil ? validerHistorieBilde(historieBildeFil) : ""
+        if (feilmelding) {
             return
         }
 
@@ -36,7 +38,7 @@
         if (historieBildeFil) {
             historieBildeUrl = await lastOppHistorieBilde(historieBildeFil)
             if (!historieBildeUrl) {
-                opplastingFeil = "Opplasting av bilde feilet. Prøv igjen."
+                feilmelding = "Opplasting av bilde feilet. Prøv igjen."
                 senderInn = false
                 return
             }
@@ -45,6 +47,7 @@
         historienErDelt = await lagreHistorie(historieTittel.trim(), historieInnhold.trim(), valgteHistorieKategorier, historieBildeBeskrivelse.trim(), historieBildeUrl)
         senderInn = false
         if (historienErDelt) onHistorieDelt()
+        else feilmelding = "Kunne ikke dele historien. Prøv igjen."
     }
 </script>
 
@@ -64,8 +67,8 @@
     </fieldset>
         <label for="historie-bilde-opplasting-input">Legg til et historiebilde (Du velger selv om du vil ha bilde)</label>
             <input id="historie-bilde-opplasting-input" type="file" accept="image/png,image/jpeg,image/webp" bind:files>
-            {#if opplastingFeil}
-                <p class="opplasting-feil" aria-live="assertive">{opplastingFeil}</p>
+            {#if feilmelding}
+                <p class="opplasting-feil" aria-live="assertive">{feilmelding}</p>
             {/if}
             {#if historieBildeFil}
                 <label for="historie-bilde-beskrivelse">Beskriv bildet med noen ord (for skjermlesere)</label>
