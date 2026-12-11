@@ -2,6 +2,8 @@
 
 Flokken vår er en webapp der folk kan lese og dele historier om livet og psykisk helse, og finne informasjon om fagfolk og influensere som jobber med temaet.
 
+Live: <https://flokken-var.netlify.app/>
+
 > Prototype. Historiene og personene er fiktive.
 
 ## Funksjoner
