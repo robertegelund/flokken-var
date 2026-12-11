@@ -1,5 +1,6 @@
 import type { Config, Context } from "@netlify/functions";
 import { randomUUID } from "node:crypto";
+import { getStore } from "@netlify/blobs";
 import { desc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { stories } from "../../db/schema.js";
@@ -93,7 +94,10 @@ export default async (req: Request, context: Context) => {
       return new Response("Missing delete key", { status: 401 });
     }
 
-    const [story] = await db.select({ createdBy: stories.createdBy }).from(stories).where(eq(stories.id, Number(id)));
+    const [story] = await db
+      .select({ createdBy: stories.createdBy, imageUrl: stories.imageUrl })
+      .from(stories)
+      .where(eq(stories.id, Number(id)));
     if (!story) {
       return new Response("Not found", { status: 404 });
     }
@@ -102,6 +106,17 @@ export default async (req: Request, context: Context) => {
     }
 
     await db.delete(stories).where(eq(stories.id, Number(id)));
+
+    // Slett også bildet, ellers blir det liggende igjen i Blobs. Feiler det,
+    // er historien likevel slettet.
+    const bildePrefix = "/api/pictures/";
+    if (story.imageUrl?.startsWith(bildePrefix)) {
+      try {
+        await getStore("pictures").delete(story.imageUrl.slice(bildePrefix.length));
+      } catch (error) {
+        console.error(error);
+      }
+    }
     return new Response(null, { status: 204 });
   }
 
