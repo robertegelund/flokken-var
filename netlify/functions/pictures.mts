@@ -7,6 +7,9 @@ const tillatteFiltyper: Record<string, string> = {
   "image/webp": "webp",
 };
 
+// Samme grense som klienten (HistorieSkjema.svelte), som kan omgås.
+const maksFilstorrelse = 5 * 1024 * 1024;
+
 // Kalles kun etter at contentType er validert mot tillatteFiltyper.
 const lagNokkel = (contentType: string) =>
   `${Date.now()}-${Math.random().toString(36).slice(2)}.${tillatteFiltyper[contentType]}`;
@@ -22,6 +25,9 @@ export default async (req: Request, context: Context) => {
     }
 
     const body = await req.arrayBuffer();
+    if (body.byteLength > maksFilstorrelse) {
+      return new Response("Image must be smaller than 5 MB", { status: 413 });
+    }
     const nyNokkel = lagNokkel(contentType);
     await store.set(nyNokkel, body, { metadata: { contentType } });
 
