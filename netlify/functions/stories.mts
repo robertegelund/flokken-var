@@ -1,5 +1,6 @@
 import type { Config, Context } from "@netlify/functions";
 import { randomUUID } from "node:crypto";
+import { getStore } from "@netlify/blobs";
 import { desc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { stories } from "../../db/schema.js";
@@ -18,6 +19,11 @@ const offentligeFelter = {
 
 export default async (req: Request, context: Context) => {
   const id = context.params.id;
+  // Ugyldig id (ikke et heltall i serial-området) ville gitt databasefeil og
+  // 500; svar heller 404 slik som for en id som ikke finnes.
+  if (id && !/^\d{1,9}$/.test(id)) {
+    return new Response("Not found", { status: 404 });
+  }
 
   if (req.method === "GET") {
     if (id) {
@@ -33,10 +39,23 @@ export default async (req: Request, context: Context) => {
   }
 
   if (req.method === "POST") {
-    const body = await req.json();
-    const { title, content, categories, imageUrl, imageDescription, publishedAt } = body;
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response("Invalid JSON", { status: 400 });
+    }
+    // Tekstfelt som ikke er strenger, behandles som tomme, og alt trimmes,
+    // slik at feil type gir 400 i stedet for databasefeil (500).
+    const tekst = (verdi: unknown) => (typeof verdi === "string" ? verdi.trim() : "");
+    const { publishedAt } = body ?? {};
+    const title = tekst(body?.title);
+    const content = tekst(body?.content);
+    const categories = Array.isArray(body?.categories) ? body.categories.map(tekst).filter(Boolean) : [];
+    const imageUrl = tekst(body?.imageUrl);
+    const imageDescription = tekst(body?.imageDescription);
 
-    if (!title || !content || !Array.isArray(categories) || categories.length === 0) {
+    if (!title || !content || categories.length === 0) {
       return new Response("title, content and categories are required", { status: 400 });
     }
 
@@ -75,7 +94,10 @@ export default async (req: Request, context: Context) => {
       return new Response("Missing delete key", { status: 401 });
     }
 
-    const [story] = await db.select({ createdBy: stories.createdBy }).from(stories).where(eq(stories.id, Number(id)));
+    const [story] = await db
+      .select({ createdBy: stories.createdBy, imageUrl: stories.imageUrl })
+      .from(stories)
+      .where(eq(stories.id, Number(id)));
     if (!story) {
       return new Response("Not found", { status: 404 });
     }
@@ -84,6 +106,17 @@ export default async (req: Request, context: Context) => {
     }
 
     await db.delete(stories).where(eq(stories.id, Number(id)));
+
+    // Slett også bildet, ellers blir det liggende igjen i Blobs. Feiler det,
+    // er historien likevel slettet.
+    const bildePrefix = "/api/pictures/";
+    if (story.imageUrl?.startsWith(bildePrefix)) {
+      try {
+        await getStore("pictures").delete(story.imageUrl.slice(bildePrefix.length));
+      } catch (error) {
+        console.error(error);
+      }
+    }
     return new Response(null, { status: 204 });
   }
 

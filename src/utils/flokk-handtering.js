@@ -12,10 +12,11 @@ export const hentFlokkMedlemmer = async () => {
     }
 }
 
-export const velgFlokk = (flokkMedlemmer, flokk) => {
-    if (flokk === "fagfolk" || flokk === "influensere")
-        return flokkMedlemmer.filter(medlem => medlem.kategori === flokk)
-    if (flokk === "alle")
-        return flokkMedlemmer
-    return flokkMedlemmer.filter(medlem => medlem.beskrivelse.toLowerCase().includes(flokk.toLowerCase()))
-}
+export const velgFlokk = (flokkMedlemmer, flokk) =>
+    flokk === "alle" ? flokkMedlemmer : flokkMedlemmer.filter(medlem => medlem.kategori === flokk)
+
+// Søker i navn, tittel og beskrivelse.
+export const sokIFlokk = (flokkMedlemmer, sokeord) =>
+    flokkMedlemmer.filter(medlem =>
+        [medlem.fornavn, medlem.etternavn, medlem.tittel, medlem.beskrivelse]
+            .some(felt => (felt ?? "").toLowerCase().includes(sokeord.toLowerCase())))

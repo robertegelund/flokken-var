@@ -8,6 +8,11 @@ import { flokkmedlemmer } from "../../db/schema.js";
 // secret the way story deletion is.
 export default async (req: Request, context: Context) => {
   const id = context.params.id;
+  // Ugyldig id (ikke et heltall i serial-området) ville gitt databasefeil og
+  // 500; svar heller 404 slik som for en id som ikke finnes.
+  if (id && !/^\d{1,9}$/.test(id)) {
+    return new Response("Not found", { status: 404 });
+  }
 
   if (req.method === "GET") {
     if (id) {

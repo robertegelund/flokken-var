@@ -15,9 +15,7 @@
 	$: side = segmenter[0] ?? ""
 	$: sidetittel = sidetitler[side] ?? "Side ikke funnet"
 
-	$: if (typeof document !== "undefined") {
-		document.title = `${sidetittel} – Flokken vår.`
-	}
+	$: document.title = `${sidetittel} – Flokken vår.`
 </script>
 
 <a href="#hovedinnhold" class="hopp-til-innhold">Hopp til hovedinnhold</a>

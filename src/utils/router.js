@@ -48,6 +48,9 @@ export const settSokIUrl = (sok) => {
 }
 
 export const lenkeKlikk = (sti) => (event) => {
+    // La nettleseren håndtere Ctrl/Cmd/Shift/Alt-klikk og midtklikk selv
+    // (åpne i ny fane/vindu), i stedet for å navigere i samme fane.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     naviger(sti)
 }

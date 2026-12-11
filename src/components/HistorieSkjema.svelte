@@ -9,7 +9,7 @@
     $: historieBildeFil = files?.[0]
     let historieBildeBeskrivelse = ""
     let historienErDelt = false
-    let opplastingFeil = ""
+    let feilmelding = ""
     let senderInn = false
     const tillatteFiltyper = ["image/jpeg", "image/png", "image/webp"]
     const maksFilstorrelse = 5 * 1024 * 1024
@@ -25,26 +25,44 @@
     }
 
     const sendInnHistorie = async () => {
-        opplastingFeil = historieBildeFil ? validerHistorieBilde(historieBildeFil) : ""
-        if (opplastingFeil) {
+        feilmelding = valgteHistorieKategorier.length === 0
+            ? "Velg minst én historiekategori."
+            : historieBildeFil ? validerHistorieBilde(historieBildeFil) : ""
+        if (feilmelding) {
             return
         }
 
         senderInn = true
+        historienErDelt = false
 
         let historieBildeUrl = ""
         if (historieBildeFil) {
             historieBildeUrl = await lastOppHistorieBilde(historieBildeFil)
             if (!historieBildeUrl) {
-                opplastingFeil = "Opplasting av bilde feilet. Prøv igjen."
+                feilmelding = "Opplasting av bilde feilet. Prøv igjen."
                 senderInn = false
                 return
             }
         }
 
-        historienErDelt = await lagreHistorie(historieTittel.trim(), historieInnhold.trim(), valgteHistorieKategorier, historieBildeBeskrivelse.trim(), historieBildeUrl)
+        // Bildebeskrivelsen sendes bare med når det faktisk er et bilde.
+        const bildebeskrivelse = historieBildeUrl ? historieBildeBeskrivelse.trim() : ""
+        historienErDelt = await lagreHistorie(historieTittel.trim(), historieInnhold.trim(), valgteHistorieKategorier, bildebeskrivelse, historieBildeUrl)
         senderInn = false
-        if (historienErDelt) onHistorieDelt()
+        if (historienErDelt) {
+            tomSkjema()
+            onHistorieDelt()
+        }
+        else feilmelding = "Kunne ikke dele historien. Prøv igjen."
+    }
+
+    // Etter vellykket deling tømmes skjemaet, slik at en ny historie kan deles.
+    const tomSkjema = () => {
+        historieTittel = ""
+        historieInnhold = ""
+        valgteHistorieKategorier = ["Familie"]
+        files = new DataTransfer().files
+        historieBildeBeskrivelse = ""
     }
 </script>
 
@@ -64,18 +82,17 @@
     </fieldset>
         <label for="historie-bilde-opplasting-input">Legg til et historiebilde (Du velger selv om du vil ha bilde)</label>
             <input id="historie-bilde-opplasting-input" type="file" accept="image/png,image/jpeg,image/webp" bind:files>
-            {#if opplastingFeil}
-                <p class="opplasting-feil" aria-live="assertive">{opplastingFeil}</p>
+            {#if feilmelding}
+                <p class="opplasting-feil" aria-live="assertive">{feilmelding}</p>
             {/if}
             {#if historieBildeFil}
                 <label for="historie-bilde-beskrivelse">Beskriv bildet med noen ord (for skjermlesere)</label>
                 <input id="historie-bilde-beskrivelse" bind:value={historieBildeBeskrivelse} autocomplete="off" placeholder="F.eks. «To venner som ler sammen utendørs»">
             {/if}
 
-        {#if !historienErDelt}
-            <button disabled={senderInn}>{senderInn ? "Deler historien …" : "Del din historie"}</button>
-        {:else}
-            <p class="historie-er-delt" aria-live="polite"><b>Historien din er delt. Klikk Historier øverst for å se den.</b></p>
+        <button disabled={senderInn}>{senderInn ? "Deler historien …" : "Del din historie"}</button>
+        {#if historienErDelt}
+            <p class="historie-er-delt" aria-live="polite"><b>Historien din er delt. Klikk Flokkhistorier øverst for å se den.</b></p>
         {/if}
 </form>
 
