@@ -16,7 +16,12 @@
 		on:click={visDetaljer}
 	>
 		<div class="flokkmedlem-container">
-			<img class="flokkmedlem-bilde" src={flokkMedlemData.bildeUrl} alt="Portrettbilde av {flokkMedlemData.fornavn} {flokkMedlemData.etternavn}">
+			{#if flokkMedlemData.bildeUrl}
+				<img class="flokkmedlem-bilde" src={flokkMedlemData.bildeUrl} alt="Portrettbilde av {flokkMedlemData.fornavn} {flokkMedlemData.etternavn}">
+			{:else}
+				<!-- bildeUrl er valgfri i databasen: vis en tom sirkel i stedet for et brutt bilde -->
+				<span class="flokkmedlem-bilde uten-bilde" aria-hidden="true"></span>
+			{/if}
 			<div class="flokkmedlem-info">
 				<p class="flokkmedlem-navn">{`${flokkMedlemData.fornavn} ${flokkMedlemData.etternavn}`}</p>
 				<p class="flokkmedlem-tittel"><em>{flokkMedlemData.tittel}</em></p>
@@ -72,6 +77,11 @@
 		object-fit: cover;
 		border-radius: 50%;
 		margin-bottom: 0.3rem;
+	}
+
+	.uten-bilde {
+		display: block;
+		background-color: #d9d9d9;
 	}
 
 	.flokkmedlem-detaljer {
