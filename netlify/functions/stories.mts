@@ -38,10 +38,23 @@ export default async (req: Request, context: Context) => {
   }
 
   if (req.method === "POST") {
-    const body = await req.json();
-    const { title, content, categories, imageUrl, imageDescription, publishedAt } = body;
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response("Invalid JSON", { status: 400 });
+    }
+    // Tekstfelt som ikke er strenger, behandles som tomme, og alt trimmes,
+    // slik at feil type gir 400 i stedet for databasefeil (500).
+    const tekst = (verdi: unknown) => (typeof verdi === "string" ? verdi.trim() : "");
+    const { publishedAt } = body ?? {};
+    const title = tekst(body?.title);
+    const content = tekst(body?.content);
+    const categories = Array.isArray(body?.categories) ? body.categories.map(tekst).filter(Boolean) : [];
+    const imageUrl = tekst(body?.imageUrl);
+    const imageDescription = tekst(body?.imageDescription);
 
-    if (!title || !content || !Array.isArray(categories) || categories.length === 0) {
+    if (!title || !content || categories.length === 0) {
       return new Response("title, content and categories are required", { status: 400 });
     }
 
