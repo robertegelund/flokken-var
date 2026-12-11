@@ -28,12 +28,9 @@ export default async (req: Request, context: Context) => {
     return Response.json({ key: nyNokkel, url: `/api/pictures/${nyNokkel}` }, { status: 201 });
   }
 
-  if (req.method === "GET") {
-    if (!key) {
-      const { blobs } = await store.list();
-      return Response.json(blobs.map((blob) => blob.key));
-    }
-
+  // Bare enkeltbilder kan hentes. Listing av alle nøkler og sletting var
+  // åpne for alle uten autentisering og brukes ikke av klienten.
+  if (req.method === "GET" && key) {
     const result = await store.getWithMetadata(key, { type: "arrayBuffer" });
     if (!result) {
       return new Response("Not found", { status: 404 });
@@ -41,14 +38,6 @@ export default async (req: Request, context: Context) => {
 
     const contentType = (result.metadata?.contentType as string) || "application/octet-stream";
     return new Response(result.data, { headers: { "content-type": contentType } });
-  }
-
-  if (req.method === "DELETE") {
-    if (!key) {
-      return new Response("Picture key is required", { status: 400 });
-    }
-    await store.delete(key);
-    return new Response(null, { status: 204 });
   }
 
   return new Response("Method not allowed", { status: 405 });
