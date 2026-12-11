@@ -1,19 +1,11 @@
 import type { Config, Context } from "@netlify/functions";
-import { Buffer } from "node:buffer";
-import { timingSafeEqual } from "node:crypto";
 import { asc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { flokkmedlemmer } from "../../db/schema.js";
 
 // Admin-curated content, not user-submitted like stories - no delete
-// endpoint here on purpose. Creation requires the admin secret ADMIN_NOKKEL
-// (Netlify environment variable) in the x-admin-nokkel header.
-const erAdmin = (req: Request) => {
-  const forventet = Buffer.from(Netlify.env.get("ADMIN_NOKKEL") ?? "");
-  const mottatt = Buffer.from(req.headers.get("x-admin-nokkel") ?? "");
-  return mottatt.length === forventet.length && timingSafeEqual(mottatt, forventet);
-};
-
+// endpoint here on purpose, and creation isn't gated behind any per-item
+// secret the way story deletion is.
 export default async (req: Request, context: Context) => {
   const id = context.params.id;
   // Ugyldig id (ikke et heltall i serial-området) ville gitt databasefeil og
@@ -40,13 +32,6 @@ export default async (req: Request, context: Context) => {
   }
 
   if (req.method === "POST") {
-    if (!Netlify.env.get("ADMIN_NOKKEL")) {
-      return new Response("Admin key is not configured", { status: 503 });
-    }
-    if (!erAdmin(req)) {
-      return new Response("Unauthorized", { status: 401 });
-    }
-
     const body = await req.json();
     const { fornavn, etternavn, tittel, beskrivelse, bildeUrl, kategori } = body;
 
