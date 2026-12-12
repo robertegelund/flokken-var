@@ -51,10 +51,14 @@ Bruker du VS Code, kan du åpne prosjektet i samme container med «Reopen in Con
 
 | Hva | Hvor | Kommando |
 |---|---|---|
-| Enhetstester (`test/`, Node sin innebygde testløper) | CI og lokalt | `npm test` |
-| Sårbarhetssjekk og produksjonsbygg | CI | `npm audit`, `npm run build` |
+| Enhetstester og API-tester (`test/`). API-testene kaller funksjonene direkte med PGlite og Blobs i minnet, også feilkoder og tilgangskontroll | CI og lokalt | `npm test`, `npm run test:dekning` (minst 85 % linjer) |
+| Lint (ESLint) og typesjekk (tsc, svelte-check) | CI og lokalt | `npm run lint`, `npm run check` |
+| Migrasjonene stemmer med `db/schema.ts` | CI og lokalt | `npm run check:migrasjoner` |
+| Sårbarhetssjekk, produksjonsbygg og actionlint | CI | `npm audit`, `npm run build` |
 | Røyktest av API-et mot dev-miljøet i Docker | CI | se `.github/workflows/ci.yml` |
 | Universell utforming: axe (WCAG 2.1 A og AA), reflow i 320 px og tastatur (`uu/`) | CI og lokalt mot localhost:8888 | `npm run test:uu` |
+| Ende-til-ende: del, finn, søk og slett historie, navigasjon (`e2e/`) | CI og lokalt mot localhost:8888 | `npm run test:e2e` |
+| CodeQL (sikkerhetsanalyse) | CI, ved push og ukentlig | `.github/workflows/codeql.yml` |
 | Visuell og manuell UU-vurdering (kontrast i bilder, skjermleser, forståelig tekst) | Lokalt eller i Deploy Preview | |
 
 GitHub Actions kjører ved hver push til alle grener, så en gren er testet før det lages en PR. Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
