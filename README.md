@@ -28,8 +28,8 @@ Live: <https://flokken-var.netlify.app/>
 | Endepunkt | Metoder | Beskrivelse |
 |---|---|---|
 | `/api/stories[/:id]` | GET, POST, DELETE | Historier. DELETE krever headeren `x-slettenokkel` og sletter også bildet. |
-| `/api/flokkmedlemmer[/:id]` | GET, POST | Fagfolk og influensere. `?kategori=fagfolk` eller `?kategori=influensere` filtrerer. |
-| `/api/pictures[/:key]` | GET, POST, DELETE | Bildeopplasting til Netlify Blobs. |
+| `/api/flokkmedlemmer[/:id]` | GET, POST | Fagfolk og influensere. `?kategori=fagfolk` eller `?kategori=influensere` filtrerer. POST krever headeren `x-admin-nokkel` lik miljøvariabelen `FLOKK_ADMIN_NOKKEL`. Uten variabelen er POST stengt. |
+| `/api/pictures[/:key]` | GET, POST | Bildeopplasting til Netlify Blobs. Ingen liste og ingen sletting: bildet slettes sammen med historien. |
 
 ## Kom i gang
 

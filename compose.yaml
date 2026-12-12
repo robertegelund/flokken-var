@@ -11,6 +11,8 @@ services:
       - .:/home/node/app
       - node-modules:/home/node/app/node_modules # Linux-pakker, adskilt fra en eventuell node_modules på verten
       - netlify-data:/home/node/app/.netlify # lokal database og bilder
+    environment:
+      FLOKK_ADMIN_NOKKEL: lokal-utvikling # bare lokalt; i Netlify settes en hemmelig verdi
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
