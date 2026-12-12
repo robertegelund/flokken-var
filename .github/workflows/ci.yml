@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Standard for alle prosjektene: installasjon fra lockfil, sårbarhetssjekk, enhetstester, bygg.
+  # Standard for alle prosjektene: lockfil, sårbarhetssjekk, lint, typesjekk, tester med dekningsgrad, bygg.
   standard:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -27,8 +27,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --audit-level=low
-      - run: npm test
+      - name: Lint (ESLint)
+        run: npm run lint
+      - name: Typesjekk (tsc og svelte-check)
+        run: npm run check
+      - name: Enhets- og API-tester med minste dekningsgrad
+        run: npm run test:dekning
+      - name: Migrasjonene stemmer med db/schema.ts
+        run: |
+          npm run check:migrasjoner
+          if [ -n "$(git status --porcelain netlify/database)" ]; then
+            echo "::error::db/schema.ts er endret uten ny migrasjon. Kjør npx drizzle-kit generate og commit resultatet."
+            git status --porcelain netlify/database
+            exit 1
+          fi
       - run: npm run build
+      - name: Lint av workflow-filene (actionlint)
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
 
   # Prosjektspesifikt: starter dev-miljøet i Docker og tester API-et mot lokal database og Blobs.
   docker-og-api:
@@ -52,22 +69,70 @@ jobs:
         run: |
           set -eu
           U=http://localhost:8888
-          curl -fsS --retry 30 --retry-all-errors --retry-delay 5 -o /dev/null $U/api/stories
-          curl -fsS $U/ | grep -q 'build/bundle.js'
-          curl -fsS -o /dev/null $U/historier
-          curl -fsS $U/api/flokkmedlemmer | jq -e 'type == "array"'
-          HISTORIE=$(curl -fsS -X POST $U/api/stories -H 'content-type: application/json' \
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 5 -o /dev/null "$U"/api/stories
+          curl -fsS "$U"/ | grep -q 'build/bundle.js'
+          curl -fsS -o /dev/null "$U"/historier
+          curl -fsS "$U"/api/flokkmedlemmer | jq -e 'type == "array"'
+          HISTORIE=$(curl -fsS -X POST "$U"/api/stories -H 'content-type: application/json' \
             -d '{"title":"CI","content":"Røyktest","categories":["test"]}')
           ID=$(echo "$HISTORIE" | jq -er .id)
           NOKKEL=$(echo "$HISTORIE" | jq -er .slettenokkel)
-          curl -fsS $U/api/stories/$ID | jq -e '.title == "CI" and (has("createdBy") | not)'
-          curl -fsS -X DELETE $U/api/stories/$ID -H "x-slettenokkel: $NOKKEL"
-          curl -fsS $U/api/stories | jq -e "all(.id != $ID)"
-          curl -fsS -X POST $U/api/pictures -H 'content-type: image/jpeg' --data-binary @public/images/per.jpg | jq -e .key
+          curl -fsS "$U"/api/stories/"$ID" | jq -e '.title == "CI" and (has("createdBy") | not)'
+          curl -fsS -X DELETE "$U"/api/stories/"$ID" -H "x-slettenokkel: $NOKKEL"
+          curl -fsS "$U"/api/stories | jq -e "all(.id != $ID)"
+          curl -fsS -X POST "$U"/api/pictures -H 'content-type: image/jpeg' --data-binary @public/images/per.jpg | jq -e .key
 
       - name: Logger ved feil
         if: failure()
         run: docker compose logs
 
+      - if: always()
+        run: docker compose down -v
+
+  # Nettlesertester i Chromium mot dev-miljøet i Docker:
+  # uu = axe (WCAG 2.1 A/AA), reflow og tastatur; e2e = hovedflytene fra start til slutt.
+  nettleser:
+    name: ${{ matrix.navn }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - prosjekt: uu
+            navn: Universell utforming
+          - prosjekt: e2e
+            navn: Ende-til-ende
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # Før Docker: containeren lager ellers node_modules-mappen på verten som root.
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Gi containerbrukeren skrivetilgang til byggmappen
+        run: mkdir -p public/build && chmod a+w public/build
+      - name: Start dev-miljøet i Docker
+        run: docker compose up --build -d
+      - name: Vent på appen
+        run: curl -fsS --retry 30 --retry-all-errors --retry-delay 5 -o /dev/null http://localhost:8888/api/stories
+      - run: npx playwright test --project=${{ matrix.prosjekt }}
+        env:
+          CI: true
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: rapport-${{ matrix.prosjekt }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+      - name: Logger ved feil
+        if: failure()
+        run: docker compose logs
       - if: always()
         run: docker compose down -v

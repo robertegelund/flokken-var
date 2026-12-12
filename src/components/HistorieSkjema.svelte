@@ -73,7 +73,7 @@
     <textarea id="historie-innhold" bind:value={historieInnhold} required></textarea>
     <fieldset class="historie-kategorier">
         <legend>Velg historiekategori(er)</legend>
-        {#each historieKategorier as historieKategori}
+        {#each historieKategorier as historieKategori (historieKategori)}
             <label class="historie-kategori-valg">
                 <input type="checkbox" bind:group={valgteHistorieKategorier} value={historieKategori}>
                 {historieKategori}
@@ -107,7 +107,6 @@
     input, textarea {
         padding: 1rem;
         margin-bottom: 3rem;
-        outline: none;
         border: none;
         border-bottom: dotted 0.2rem black;
     }

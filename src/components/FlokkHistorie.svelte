@@ -45,7 +45,7 @@
 
         <p class="historie-innhold"><em>{historieData.content.slice(0, 40)}</em>{historieData.content.length > 40 ? " [...]" : ""}</p>
         <div class="historie-valgte-kategorier">
-            {#each historieData.categories as valgtHistorieKategori}
+            {#each historieData.categories as valgtHistorieKategori, i (i)}
                 <span class="historie-valgt-kategori"> {valgtHistorieKategori} | </span>
             {/each}
         </div>

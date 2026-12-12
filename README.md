@@ -28,8 +28,8 @@ Live: <https://flokken-var.netlify.app/>
 | Endepunkt | Metoder | Beskrivelse |
 |---|---|---|
 | `/api/stories[/:id]` | GET, POST, DELETE | Historier. DELETE krever headeren `x-slettenokkel` og sletter også bildet. |
-| `/api/flokkmedlemmer[/:id]` | GET, POST | Fagfolk og influensere. `?kategori=fagfolk` eller `?kategori=influensere` filtrerer. |
-| `/api/pictures[/:key]` | GET, POST, DELETE | Bildeopplasting til Netlify Blobs. |
+| `/api/flokkmedlemmer[/:id]` | GET, POST | Fagfolk og influensere. `?kategori=fagfolk` eller `?kategori=influensere` filtrerer. POST krever headeren `x-admin-nokkel` lik miljøvariabelen `FLOKK_ADMIN_NOKKEL`. Uten variabelen er POST stengt. |
+| `/api/pictures[/:key]` | GET, POST | Bildeopplasting til Netlify Blobs. Ingen liste og ingen sletting: bildet slettes sammen med historien. |
 
 ## Kom i gang
 
@@ -43,7 +43,7 @@ docker compose up --build
 
 Åpne <http://localhost:8888>. Endringer i `src/` bygges på nytt, og nettleseren oppdateres av seg selv. Ved oppstart installeres pakkene (bare når `package-lock.json` er endret), og migrasjonene i `netlify/database/migrations/` kjøres.
 
-Pakker, lokal database (PGlite) og bilder ligger i Docker-volumer og overlever omstart. `docker compose down -v` sletter dem. Portene er bare tilgjengelige fra din egen maskin (`127.0.0.1`).
+Pakker, lokal database (PGlite) og bilder ligger i Docker-volumene `flokken-var_node-modules` og `flokken-var_netlify-data` og overlever omstart. `docker compose down -v` sletter dem. Portene er bare tilgjengelige fra din egen maskin (`127.0.0.1`).
 
 Bruker du VS Code, kan du åpne prosjektet i samme container med «Reopen in Container» (`.devcontainer/devcontainer.json`).
 
@@ -51,10 +51,15 @@ Bruker du VS Code, kan du åpne prosjektet i samme container med «Reopen in Con
 
 | Hva | Hvor | Kommando |
 |---|---|---|
-| Enhetstester (`test/`, Node sin innebygde testløper) | CI og lokalt | `npm test` |
-| Sårbarhetssjekk og produksjonsbygg | CI | `npm audit`, `npm run build` |
+| Enhetstester og API-tester (`test/`). API-testene kaller funksjonene direkte med PGlite og Blobs i minnet, også feilkoder og tilgangskontroll | CI og lokalt | `npm test`, `npm run test:dekning` (minst 85 % linjer) |
+| Lint (ESLint) og typesjekk (tsc, svelte-check) | CI og lokalt | `npm run lint`, `npm run check` |
+| Migrasjonene stemmer med `db/schema.ts` | CI og lokalt | `npm run check:migrasjoner` |
+| Sårbarhetssjekk, produksjonsbygg og actionlint | CI | `npm audit`, `npm run build` |
 | Røyktest av API-et mot dev-miljøet i Docker | CI | se `.github/workflows/ci.yml` |
-| Visuell vurdering i nettleser | Lokalt eller i Deploy Preview | |
+| Universell utforming: axe (WCAG 2.1 A og AA), reflow i 320 px og tastatur (`uu/`) | CI og lokalt mot localhost:8888 | `npm run test:uu` |
+| Ende-til-ende: del, finn, søk og slett historie, navigasjon (`e2e/`) | CI og lokalt mot localhost:8888 | `npm run test:e2e` |
+| CodeQL (sikkerhetsanalyse) | GitHub (standardoppsett i repoinnstillingene) | |
+| Visuell og manuell UU-vurdering (kontrast i bilder, skjermleser, forståelig tekst) | Lokalt eller i Deploy Preview | |
 
 GitHub Actions kjører ved hver push til alle grener, så en gren er testet før det lages en PR. Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
 

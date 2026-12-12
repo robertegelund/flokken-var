@@ -25,16 +25,19 @@
 
     $: valgtFlokk = sokeord.length === 0 ? velgFlokk(flokkMedlemmer, aktivFlokk) : sokIFlokk(flokkMedlemmer, sokeord)
 
-    const oppdaterSokeord = (event) => settSokIUrl(event.target.value)
-    const fokuserSok = () => {
+    // Søket gjelder hele listen, så vi bytter til den når brukeren skriver, ikke når feltet
+    // får fokus. Kontekstbytte ved fokus bryter WCAG 3.2.1 og gjør resten av siden
+    // (f.eks. skjemaet) umulig å nå med Tab.
+    const oppdaterSokeord = (event) => {
         if (aktivFlokk !== "alle") naviger("/fagfolk", { erstatt: true, fokuser: false })
+        settSokIUrl(event.target.value)
     }
 </script>
 
 <nav aria-label="Hovedmeny og flokkfilter">
     <ul>
         <Hovedmeny />
-        {#each flokkValg as flokkvalg}
+        {#each flokkValg as flokkvalg (flokkvalg.id)}
             <li>
                 <a
                     href={flokkvalg.sti}
@@ -49,7 +52,6 @@
             <input
                 value={sokeord}
                 on:input={oppdaterSokeord}
-                on:focus={fokuserSok}
                 placeholder="Søk i fagfolk+influencere"
                 aria-label="Søk blant fagfolk og influencere"
             >
