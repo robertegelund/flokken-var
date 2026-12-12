@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bygg-og-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Containeren kjører som uid 1000, runneren som 1001.
+      - name: Gi containerbrukeren skrivetilgang til byggmappen
+        run: mkdir -p public/build && chmod a+w public/build
+
+      - name: Produksjonsbygg
+        run: docker compose run --rm --no-deps app npm run build
+
+      - name: Start appen i Docker
+        run: docker compose up -d
+
+      # Bare vellykkede kall: netlify dev (27.29.0) prøver statiske filstier på nytt når
+      # en funksjon med `path` svarer 403/404, så feilkoder blir ikke som i produksjon.
+      - name: Røyktest
+        run: |
+          set -eu
+          U=http://localhost:8888
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 5 -o /dev/null $U/api/stories
+          curl -fsS -o /dev/null $U/historier
+          HISTORIE=$(curl -fsS -X POST $U/api/stories -H 'content-type: application/json' \
+            -d '{"title":"CI","content":"Røyktest","categories":["test"]}')
+          ID=$(echo "$HISTORIE" | jq -er .id)
+          NOKKEL=$(echo "$HISTORIE" | jq -er .slettenokkel)
+          curl -fsS $U/api/stories/$ID | jq -e '.title == "CI" and (has("createdBy") | not)'
+          curl -fsS -X DELETE $U/api/stories/$ID -H "x-slettenokkel: $NOKKEL"
+          curl -fsS $U/api/stories | jq -e "all(.id != $ID)"
+          curl -fsS -X POST $U/api/pictures -H 'content-type: image/jpeg' --data-binary @public/images/per.jpg | jq -e .key
+
+      - name: Logger ved feil
+        if: failure()
+        run: docker compose logs

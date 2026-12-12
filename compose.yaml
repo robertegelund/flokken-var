@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8888:8888"   # appen
+      - "127.0.0.1:35729:35729" # livereload
+    volumes:
+      - .:/home/node/app
+      - node_modules:/home/node/app/node_modules
+      - netlify:/home/node/app/.netlify # lokal database og bilder
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  node_modules:
+  netlify:
