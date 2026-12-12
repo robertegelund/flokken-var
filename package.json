@@ -10,7 +10,8 @@
     "dev": "rollup -c -w",
     "start": "sirv public --single",
     "test": "node --test --import ./test/api/registrer.mjs \"test/**/*.test.js\"",
-    "test:uu": "playwright test"
+    "test:uu": "playwright test --project=uu",
+    "test:e2e": "playwright test --project=e2e"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

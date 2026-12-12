@@ -72,11 +72,20 @@ jobs:
       - if: always()
         run: docker compose down -v
 
-  # Universell utforming: axe (WCAG 2.1 A/AA), reflow og tastaturtester i Chromium mot dev-miljøet.
-  uu:
-    name: Universell utforming
+  # Nettlesertester i Chromium mot dev-miljøet i Docker:
+  # uu = axe (WCAG 2.1 A/AA), reflow og tastatur; e2e = hovedflytene fra start til slutt.
+  nettleser:
+    name: ${{ matrix.navn }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - prosjekt: uu
+            navn: Universell utforming
+          - prosjekt: e2e
+            navn: Ende-til-ende
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,13 +103,13 @@ jobs:
         run: docker compose up --build -d
       - name: Vent på appen
         run: curl -fsS --retry 30 --retry-all-errors --retry-delay 5 -o /dev/null http://localhost:8888/api/stories
-      - run: npm run test:uu
+      - run: npx playwright test --project=${{ matrix.prosjekt }}
         env:
           CI: true
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
-          name: uu-rapport
+          name: rapport-${{ matrix.prosjekt }}
           path: |
             playwright-report/
             test-results/

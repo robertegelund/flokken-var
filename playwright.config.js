@@ -1,8 +1,13 @@
 import { defineConfig } from "@playwright/test"
 
-// UU-tester (WCAG 2.1 AA) mot en kjørende app, som standard dev-miljøet i Docker.
+// Nettlesertester mot en kjørende app, som standard dev-miljøet i Docker.
+//   uu:  universell utforming (WCAG 2.1 AA)
+//   e2e: hovedflytene fra start til slutt
 export default defineConfig({
-    testDir: "uu",
+    projects: [
+        { name: "uu", testDir: "uu" },
+        { name: "e2e", testDir: "e2e" },
+    ],
     reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
     use: {
         baseURL: process.env.BASE_URL ?? "http://localhost:8888",
