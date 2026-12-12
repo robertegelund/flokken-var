@@ -85,12 +85,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Før Docker: containeren lager ellers node_modules-mappen på verten som root.
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - name: Gi containerbrukeren skrivetilgang til byggmappen
         run: mkdir -p public/build && chmod a+w public/build
       - name: Start dev-miljøet i Docker
         run: docker compose up --build -d
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - name: Vent på appen
         run: curl -fsS --retry 30 --retry-all-errors --retry-delay 5 -o /dev/null http://localhost:8888/api/stories
       - run: npm run test:uu
