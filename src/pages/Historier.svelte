@@ -29,9 +29,12 @@
         historie.title.toLowerCase().includes(historieSokeord.toLowerCase()) ||
         historie.content.toLowerCase().includes(historieSokeord.toLowerCase()))
 
-    const oppdaterSokeord = (event) => settSokIUrl(event.target.value)
-    const fokuserSok = () => {
+    // Søket gjelder hele listen, så vi bytter til den når brukeren skriver, ikke når feltet
+    // får fokus. Kontekstbytte ved fokus bryter WCAG 3.2.1 og gjør resten av siden
+    // (f.eks. skjemaet) umulig å nå med Tab.
+    const oppdaterSokeord = (event) => {
         if (aktivFane !== "FlokkHistorier") naviger("/historier", { erstatt: true, fokuser: false })
+        settSokIUrl(event.target.value)
     }
 </script>
 
@@ -53,7 +56,6 @@
             <input
                 value={historieSokeord}
                 on:input={oppdaterSokeord}
-                on:focus={fokuserSok}
                 placeholder="Søk i historier"
                 aria-label="Søk i historier"
             >

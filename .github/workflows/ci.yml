@@ -71,3 +71,41 @@ jobs:
 
       - if: always()
         run: docker compose down -v
+
+  # Universell utforming: axe (WCAG 2.1 A/AA), reflow og tastaturtester i Chromium mot dev-miljøet.
+  uu:
+    name: Universell utforming
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Gi containerbrukeren skrivetilgang til byggmappen
+        run: mkdir -p public/build && chmod a+w public/build
+      - name: Start dev-miljøet i Docker
+        run: docker compose up --build -d
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Vent på appen
+        run: curl -fsS --retry 30 --retry-all-errors --retry-delay 5 -o /dev/null http://localhost:8888/api/stories
+      - run: npm run test:uu
+        env:
+          CI: true
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: uu-rapport
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+      - name: Logger ved feil
+        if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v

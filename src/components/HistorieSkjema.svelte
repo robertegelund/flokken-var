@@ -107,7 +107,6 @@
     input, textarea {
         padding: 1rem;
         margin-bottom: 3rem;
-        outline: none;
         border: none;
         border-bottom: dotted 0.2rem black;
     }

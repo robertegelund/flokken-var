@@ -54,7 +54,8 @@ Bruker du VS Code, kan du åpne prosjektet i samme container med «Reopen in Con
 | Enhetstester (`test/`, Node sin innebygde testløper) | CI og lokalt | `npm test` |
 | Sårbarhetssjekk og produksjonsbygg | CI | `npm audit`, `npm run build` |
 | Røyktest av API-et mot dev-miljøet i Docker | CI | se `.github/workflows/ci.yml` |
-| Visuell vurdering i nettleser | Lokalt eller i Deploy Preview | |
+| Universell utforming: axe (WCAG 2.1 A og AA), reflow i 320 px og tastatur (`uu/`) | CI og lokalt mot localhost:8888 | `npm run test:uu` |
+| Visuell og manuell UU-vurdering (kontrast i bilder, skjermleser, forståelig tekst) | Lokalt eller i Deploy Preview | |
 
 GitHub Actions kjører ved hver push til alle grener, så en gren er testet før det lages en PR. Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
 
