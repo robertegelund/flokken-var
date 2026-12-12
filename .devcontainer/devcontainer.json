@@ -1,0 +1,8 @@
+{
+  "name": "flokken-var",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/home/node/app",
+  "overrideCommand": false,
+  "forwardPorts": [8888]
+}
