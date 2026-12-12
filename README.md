@@ -45,6 +45,10 @@ docker compose up --build
 
 Lokal database (PGlite) og bilder lagres i Docker-volumet `netlify` og overlever omstart. `docker compose down -v` sletter dem. Portene er bare tilgjengelige fra din egen maskin (`127.0.0.1`).
 
+### Forhåndsvisning og CI
+
+Hver PR får en Netlify Deploy Preview med egen lenke i PR-en, slik at endringene kan sjekkes i nettleseren før merge. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen. GitHub Actions (`.github/workflows/ci.yml`) kjører produksjonsbygg og en røyktest av API-et i Docker på hver PR.
+
 ### Uten Docker
 
 Krever Node.js 22.13 eller nyere og [Netlify CLI](https://docs.netlify.com/cli/get-started/).
@@ -77,3 +81,4 @@ public/         index.html og global.css
 
 - Det finnes ingen brukerkontoer. Eierskap til en historie avgjøres bare av slettenøkkelen i nettleseren.
 - Hvis bildet lastes opp, men lagringen av historien feiler, blir bildet liggende igjen i Netlify Blobs.
+- Lokalt (`netlify dev`, CLI 27.29.0) blir 403- og 404-svar fra API-et ikke riktige: CLI-en prøver da stier som `/api/stories/5.html` og kaller funksjonen på nytt. I produksjon og Deploy Previews virker feilkodene som de skal.
