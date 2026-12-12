@@ -43,7 +43,7 @@ docker compose up --build
 
 Åpne <http://localhost:8888>. Endringer i `src/` bygges på nytt, og nettleseren oppdateres av seg selv. Ved oppstart installeres pakkene (bare når `package-lock.json` er endret), og migrasjonene i `netlify/database/migrations/` kjøres.
 
-Pakker, lokal database (PGlite) og bilder ligger i Docker-volumer og overlever omstart. `docker compose down -v` sletter dem. Portene er bare tilgjengelige fra din egen maskin (`127.0.0.1`).
+Pakker, lokal database (PGlite) og bilder ligger i Docker-volumene `flokken-var_node-modules` og `flokken-var_netlify-data` og overlever omstart. `docker compose down -v` sletter dem. Portene er bare tilgjengelige fra din egen maskin (`127.0.0.1`).
 
 Bruker du VS Code, kan du åpne prosjektet i samme container med «Reopen in Container» (`.devcontainer/devcontainer.json`).
 

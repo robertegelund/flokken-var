@@ -1,16 +1,20 @@
+name: flokken-var
+
 services:
   app:
     build: .
+    image: flokken-var-app:dev
     ports:
       - "127.0.0.1:8888:8888"   # appen
       - "127.0.0.1:35729:35729" # livereload (nettleseren oppdateres ved endringer)
     volumes:
       - .:/home/node/app
-      - node_modules:/home/node/app/node_modules # Linux-pakker, adskilt fra en eventuell node_modules på verten
-      - netlify:/home/node/app/.netlify # lokal database og bilder
+      - node-modules:/home/node/app/node_modules # Linux-pakker, adskilt fra en eventuell node_modules på verten
+      - netlify-data:/home/node/app/.netlify # lokal database og bilder
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+# Blir flokken-var_node-modules og flokken-var_netlify-data.
 volumes:
-  node_modules:
-  netlify:
+  node-modules:
+  netlify-data:
