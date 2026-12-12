@@ -41,7 +41,7 @@
 <nav aria-label="Hovedmeny og historievalg">
     <ul>
         <Hovedmeny />
-        {#each historieFaner as fane}
+        {#each historieFaner as fane (fane.id)}
             <li>
                 <a
                     href={fane.sti}

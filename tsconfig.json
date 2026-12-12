@@ -1,0 +1,13 @@
+{
+  // Typesjekk av API-et (netlify/functions) og databaselaget (db). Bygges av Netlify, ikke av tsc.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["netlify/functions/**/*.mts", "db/**/*.ts", "drizzle.config.ts"]
+}

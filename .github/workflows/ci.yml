@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Standard for alle prosjektene: installasjon fra lockfil, sårbarhetssjekk, enhetstester, bygg.
+  # Standard for alle prosjektene: lockfil, sårbarhetssjekk, lint, typesjekk, tester med dekningsgrad, bygg.
   standard:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -27,8 +27,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --audit-level=low
-      - run: npm test
+      - name: Lint (ESLint)
+        run: npm run lint
+      - name: Typesjekk (tsc og svelte-check)
+        run: npm run check
+      - name: Enhets- og API-tester med minste dekningsgrad
+        run: npm run test:dekning
+      - name: Migrasjonene stemmer med db/schema.ts
+        run: |
+          npm run check:migrasjoner
+          if [ -n "$(git status --porcelain netlify/database)" ]; then
+            echo "::error::db/schema.ts er endret uten ny migrasjon. Kjør npx drizzle-kit generate og commit resultatet."
+            git status --porcelain netlify/database
+            exit 1
+          fi
       - run: npm run build
+      - name: Lint av workflow-filene (actionlint)
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
 
   # Prosjektspesifikt: starter dev-miljøet i Docker og tester API-et mot lokal database og Blobs.
   docker-og-api:

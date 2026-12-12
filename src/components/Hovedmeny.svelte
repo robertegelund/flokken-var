@@ -10,7 +10,7 @@
     $: gjeldendeSide = "/" + ($rute.path.split("/").filter(Boolean)[0] ?? "")
 </script>
 
-{#each hovedmenyValg as menyvalg}
+{#each hovedmenyValg as menyvalg (menyvalg.sti)}
     <li>
         <a
             href={menyvalg.sti}

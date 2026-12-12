@@ -37,7 +37,7 @@
 <nav aria-label="Hovedmeny og flokkfilter">
     <ul>
         <Hovedmeny />
-        {#each flokkValg as flokkvalg}
+        {#each flokkValg as flokkvalg (flokkvalg.id)}
             <li>
                 <a
                     href={flokkvalg.sti}
