@@ -33,15 +33,33 @@ Live: <https://flokken-var.netlify.app/>
 
 ## Kom i gang
 
-Krever Node.js 22.12 eller nyere.
+### Med Docker (anbefalt)
+
+Krever Docker Desktop. Kjører hele appen lokalt (frontend, API, database og bildelagring) uten Netlify-konto:
+
+```bash
+docker compose up --build
+```
+
+Åpne <http://localhost:8888>. Endringer i `src/` bygges på nytt automatisk. Migrasjonene i `netlify/database/migrations/` kjøres ved oppstart.
+
+Lokal database (PGlite) og bilder lagres i Docker-volumet `netlify` og overlever omstart. `docker compose down -v` sletter dem. Portene er bare tilgjengelige fra din egen maskin (`127.0.0.1`).
+
+### Forhåndsvisning og CI
+
+Hver PR får en Netlify Deploy Preview med egen lenke i PR-en, slik at endringene kan sjekkes i nettleseren før merge. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen. GitHub Actions (`.github/workflows/ci.yml`) kjører produksjonsbygg og en røyktest av API-et i Docker på hver PR.
+
+### Uten Docker
+
+Krever Node.js 22.13 eller nyere og [Netlify CLI](https://docs.netlify.com/cli/get-started/).
 
 ```bash
 npm install
-npm run dev      # bygger med Rollup i watch-modus
-npm run start    # serverer public/ med sirv
+netlify db migrations apply
+netlify dev --offline   # hele appen på http://localhost:8888
 ```
 
-**Usikkert:** `npm run dev` og `npm run start` serverer bare frontenden. API-et og databasen er Netlify-funksjoner, så for å kjøre hele appen lokalt trengs trolig [Netlify CLI](https://docs.netlify.com/cli/get-started/) (`netlify dev`) koblet til et Netlify-prosjekt. Dette er ikke testet.
+`npm run dev` og `npm run start` alene serverer bare frontenden, uten API og database.
 
 Databaseskjemaet ligger i `db/schema.ts`. Nye migrasjoner lages med `npx drizzle-kit generate` og havner i `netlify/database/migrations/`.
 
@@ -63,3 +81,4 @@ public/         index.html og global.css
 
 - Det finnes ingen brukerkontoer. Eierskap til en historie avgjøres bare av slettenøkkelen i nettleseren.
 - Hvis bildet lastes opp, men lagringen av historien feiler, blir bildet liggende igjen i Netlify Blobs.
+- Lokalt (`netlify dev`, CLI 27.29.0) blir 403- og 404-svar fra API-et ikke riktige: CLI-en prøver da stier som `/api/stories/5.html` og kaller funksjonen på nytt. I produksjon og Deploy Previews virker feilkodene som de skal.
