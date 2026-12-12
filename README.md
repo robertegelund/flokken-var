@@ -41,13 +41,22 @@ Krever Docker Desktop. Kjører hele appen lokalt (frontend, API, database og bil
 docker compose up --build
 ```
 
-Åpne <http://localhost:8888>. Endringer i `src/` bygges på nytt automatisk. Migrasjonene i `netlify/database/migrations/` kjøres ved oppstart.
+Åpne <http://localhost:8888>. Endringer i `src/` bygges på nytt, og nettleseren oppdateres av seg selv. Ved oppstart installeres pakkene (bare når `package-lock.json` er endret), og migrasjonene i `netlify/database/migrations/` kjøres.
 
-Lokal database (PGlite) og bilder lagres i Docker-volumet `netlify` og overlever omstart. `docker compose down -v` sletter dem. Portene er bare tilgjengelige fra din egen maskin (`127.0.0.1`).
+Pakker, lokal database (PGlite) og bilder ligger i Docker-volumer og overlever omstart. `docker compose down -v` sletter dem. Portene er bare tilgjengelige fra din egen maskin (`127.0.0.1`).
 
-### Forhåndsvisning og CI
+Bruker du VS Code, kan du åpne prosjektet i samme container med «Reopen in Container» (`.devcontainer/devcontainer.json`).
 
-Hver PR får en Netlify Deploy Preview med egen lenke i PR-en, slik at endringene kan sjekkes i nettleseren før merge. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen. GitHub Actions (`.github/workflows/ci.yml`) kjører produksjonsbygg og en røyktest av API-et i Docker på hver PR.
+### Tester og CI
+
+| Hva | Hvor | Kommando |
+|---|---|---|
+| Enhetstester (`test/`, Node sin innebygde testløper) | CI og lokalt | `npm test` |
+| Sårbarhetssjekk og produksjonsbygg | CI | `npm audit`, `npm run build` |
+| Røyktest av API-et mot dev-miljøet i Docker | CI | se `.github/workflows/ci.yml` |
+| Visuell vurdering i nettleser | Lokalt eller i Deploy Preview | |
+
+GitHub Actions kjører ved hver push til alle grener, så en gren er testet før det lages en PR. Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
 
 ### Uten Docker
 
@@ -70,6 +79,7 @@ src/
   pages/        Velkommen, Historier, Flokken (fagfolk), SidenFinnesIkke
   components/   Hovedmeny, historie- og medlemskomponenter, HistorieSkjema
   utils/        ruter, API-kall og håndtering av slettenøkler
+test/           enhetstester (node --test)
 netlify/
   functions/    API (stories, flokkmedlemmer, pictures)
   database/     SQL-migrasjoner

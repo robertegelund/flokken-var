@@ -1,8 +1,0 @@
-.git
-.claude
-.netlify
-node_modules
-public/build
-.env*
-Dockerfile
-compose.yaml
