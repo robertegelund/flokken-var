@@ -3,8 +3,8 @@ import assert from "node:assert/strict"
 import { sokIFlokk } from "../src/utils/flokk-handtering.js"
 
 const medlemmer = [
-    { fornavn: "Kari", etternavn: "Nordmann", tittel: "Psykolog", beskrivelse: "Skriver om angst", kategori: "fagfolk" },
-    { fornavn: "Ola", etternavn: null, tittel: "Podkaster", beskrivelse: "Snakker om søvn", kategori: "fagfolk" },
+    { fornavn: "Kari", etternavn: "Nordmann", tittel: "Psykolog", beskrivelse: "Skriver om angst" },
+    { fornavn: "Ola", etternavn: null, tittel: "Podkaster", beskrivelse: "Snakker om søvn" },
 ]
 
 test("sokIFlokk søker i navn, tittel og beskrivelse uten å skille store og små bokstaver", () => {
