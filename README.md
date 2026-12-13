@@ -4,7 +4,7 @@ Flokken vår er en webapp der folk kan lese og dele historier om livet og psykis
 
 Live: <https://flokken-var.netlify.app/>
 
-> Prototype. Historiene og personene er fiktive.
+> **Testversjon under arbeid.** Alle historier og fagfolk i appen er fiktive.
 
 ## Funksjoner
 
