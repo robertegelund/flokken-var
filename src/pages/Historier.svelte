@@ -1,15 +1,10 @@
 <script>
     import { onMount } from "svelte"
     import { hentHistorier } from "../utils/historie-handtering.js"
-    import { rute, naviger, settSokIUrl, lenkeKlikk } from "../utils/router.js"
+    import { rute, naviger, settSokIUrl } from "../utils/router.js"
     import FlokkHistorier from "../components/FlokkHistorier.svelte"
     import HistorieSkjema from "../components/HistorieSkjema.svelte"
     import Hovedmeny from "../components/Hovedmeny.svelte"
-
-    const historieFaner = [
-        { sti: "/historier", id: "FlokkHistorier", tekst: "Flokkhistorier" },
-        { sti: "/historier/del-din-historie", id: "HistorieSkjema", tekst: "Del din historie" }
-    ]
 
     $: aktivFane = $rute.path === "/historier/del-din-historie" ? "HistorieSkjema" : "FlokkHistorier"
     $: historieSokeord = $rute.sok
@@ -38,20 +33,9 @@
     }
 </script>
 
-<nav aria-label="Hovedmeny og historievalg">
+<nav aria-label="Hovedmeny">
     <ul>
         <Hovedmeny />
-        {#each historieFaner as fane (fane.id)}
-            <li>
-                <a
-                    href={fane.sti}
-                    aria-current={aktivFane === fane.id ? "page" : undefined}
-                    on:click={lenkeKlikk(fane.sti)}
-                >
-                    {fane.tekst}
-                </a>
-            </li>
-        {/each}
         <li>
             <input
                 value={historieSokeord}

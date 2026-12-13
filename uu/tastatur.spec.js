@@ -17,11 +17,14 @@ test("første tab gir synlig hopp-lenke som flytter fokus til hovedinnholdet", a
 // 2.1.1 Tastatur, 2.4.3 Fokusrekkefølge, 2.4.2 Sidetitler.
 test("hovedmenyen kan brukes med tastatur, og fokus og tittel følger sidebyttet", async ({ page }) => {
     await page.goto("/fagfolk")
-    const lenke = page.getByRole("link", { name: "Historiene" })
-    for (let i = 0; i < 10 && !(await lenke.evaluate(el => el === document.activeElement)); i++) {
+    const historiene = page.locator("summary", { hasText: "Historiene" })
+    for (let i = 0; i < 10 && !(await historiene.evaluate(el => el === document.activeElement)); i++) {
         await page.keyboard.press("Tab")
     }
-    await expect(lenke).toBeFocused()
+    await expect(historiene).toBeFocused()
+    await page.keyboard.press("Enter")
+    await page.keyboard.press("Tab")
+    await expect(page.getByRole("link", { name: "Flokkhistorier" })).toBeFocused()
     await page.keyboard.press("Enter")
     await expect(page).toHaveURL(/\/historier$/)
     await expect(page.locator("#hovedinnhold")).toBeFocused()
@@ -31,7 +34,7 @@ test("hovedmenyen kan brukes med tastatur, og fokus og tittel følger sidebyttet
 // 2.1.1 Tastatur, 2.4.7 Synlig fokus, 3.2.1 Ved fokus: alt på skjemasiden nås med Tab uten at siden bytter.
 test("alle interaktive elementer nås med Tab, har synlig fokus og fanger ikke fokus", async ({ page }) => {
     await page.goto("/historier/del-din-historie")
-    const interaktive = await page.locator("a[href], button:not([disabled]), input, textarea, select").count()
+    const interaktive = await page.locator("a[href], button:not([disabled]), input, textarea, select, summary").filter({ visible: true }).count()
     const besokt = new Set()
     for (let i = 0; i < interaktive + 5; i++) {
         await page.keyboard.press("Tab")

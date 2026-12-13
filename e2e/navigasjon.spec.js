@@ -33,3 +33,25 @@ test("direkte lenke til en underside virker (SPA-omdirigering)", async ({ page }
     expect(svar.status()).toBe(200)
     await expect(page.getByRole("button", { name: "Del din historie" })).toBeVisible()
 })
+
+test("undersider ligger under hovedpunktet sitt i menyen", async ({ page }) => {
+    await page.goto("/tall")
+    const historiene = page.locator("summary", { hasText: "Historiene" })
+    const delLenke = page.getByRole("link", { name: "Del din historie" })
+    await expect(delLenke).toBeHidden()
+
+    // Tastatur: åpne med Enter, lukk med Escape og få fokus tilbake.
+    await historiene.focus()
+    await page.keyboard.press("Enter")
+    await expect(delLenke).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(delLenke).toBeHidden()
+    await expect(historiene).toBeFocused()
+
+    await historiene.click()
+    await delLenke.click()
+    await expect(page).toHaveURL(/\/historier\/del-din-historie$/)
+    await expect(delLenke).toBeHidden()
+    await historiene.click()
+    await expect(delLenke).toHaveAttribute("aria-current", "page")
+})
