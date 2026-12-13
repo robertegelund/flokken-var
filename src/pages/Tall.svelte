@@ -16,6 +16,8 @@
     let laster = true
     let valgtFylke = "0"
     let valgtAldersgruppe = "alle"
+    // Id-ene til grafene brukeren har lagt sammen. Gjelder på tvers av fylke og aldersgruppe.
+    let skjult = new Set()
 
     const aldersgrupper = [
         { kode: "alle", navn: "Alle aldersgrupper" },
@@ -32,6 +34,16 @@
     // Indikatorer for alle aldre (som selvmord) vises uansett valg.
     $: indikatorer = data?.indikatorer.filter(i =>
         valgtAldersgruppe === "alle" || i.aldersgruppe === valgtAldersgruppe || i.aldersgruppe === "alle") ?? []
+    $: antallApne = indikatorer.filter(i => !skjult.has(i.id)).length
+
+    const vis = (id, apen) => {
+        if (apen) skjult.delete(id)
+        else skjult.add(id)
+        skjult = skjult
+    }
+    const visAlle = (apen) => {
+        for (const { id } of indikatorer) vis(id, apen)
+    }
 </script>
 
 <nav aria-label="Hovedmeny">
@@ -76,9 +88,23 @@
         </div>
         <p class="hentet">Tallene ble hentet fra kildene {formaterDato(data.hentet)}, og hentes på nytt hver måned.</p>
 
-        {#each indikatorer as indikator (indikator.id)}
-            <Indikator {indikator} {fylke} />
-        {/each}
+        <fieldset class="utvalg">
+            <legend>Velg statistikk ({antallApne} av {indikatorer.length} vises)</legend>
+            <div class="knapper">
+                <button type="button" on:click={() => visAlle(true)}>Vis alle</button>
+                <button type="button" on:click={() => visAlle(false)}>Skjul alle</button>
+            </div>
+            <ul>
+                {#each indikatorer as { id, tittel } (id)}
+                    <li>
+                        <label>
+                            <input type="checkbox" checked={!skjult.has(id)} on:change={(e) => vis(id, e.currentTarget.checked)} />
+                            {tittel}
+                        </label>
+                    </li>
+                {/each}
+            </ul>
+        </fieldset>
     {/if}
 
     <aside class="hjelp" aria-labelledby="hjelp-tittel">
@@ -89,6 +115,10 @@
             {/each}
         </ul>
     </aside>
+
+    {#each indikatorer as indikator (indikator.id)}
+        <Indikator {indikator} {fylke} apen={!skjult.has(indikator.id)} veksle={() => vis(indikator.id, skjult.has(indikator.id))} />
+    {/each}
 </section>
 
 <style>
@@ -107,6 +137,7 @@
         font-size: clamp(2.8rem, 2rem + 2vw, 4rem);
         font-weight: 400;
         text-align: center;
+        margin-bottom: 3.5rem;
     }
 
     .ingress, .hentet {
@@ -117,7 +148,7 @@
         border: 1px solid #d9d9d9;
         border-left: 0.6rem solid #1b64be;
         padding: 1.5rem 2rem;
-        margin: 2rem 0;
+        margin: 0 0 5rem;
     }
 
     .hjelp h2 {
@@ -151,5 +182,54 @@
     select {
         padding: 0.5rem;
         margin-left: 1rem;
+    }
+
+    .utvalg {
+        border: 1px solid #d9d9d9;
+        padding: 1rem 2rem 1.5rem;
+        margin: 4rem 0;
+    }
+
+    legend {
+        padding: 0 0.5rem;
+    }
+
+    .knapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin: 0.5rem 0 1rem;
+    }
+
+    .knapper button {
+        margin: 0;
+        padding: 0.5rem 1.5rem;
+    }
+
+    /* To kolonner der det er plass. Global CSS gjør ul til en flex-rad. */
+    .utvalg ul {
+        display: block;
+        columns: 2 28rem;
+        font-size: inherit;
+        margin: 0;
+    }
+
+    .utvalg li {
+        padding: 0.2rem 0;
+        text-align: left;
+        break-inside: avoid;
+    }
+
+    .utvalg label {
+        display: flex;
+        align-items: baseline;
+        gap: 0.8rem;
+        cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+        flex: none;
+        width: 1.8rem;
+        height: 1.8rem;
     }
 </style>

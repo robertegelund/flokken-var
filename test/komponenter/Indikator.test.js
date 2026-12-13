@@ -42,3 +42,17 @@ test("sier fra og viser hele landet når fylket mangler tall", () => {
     expect(screen.getByText("Tallene finnes ikke for Vestland. Viser hele landet.")).toBeTruthy()
     expect(screen.getByRole("table", { name: /Hele landet/ })).toBeTruthy()
 })
+
+test("overskriften er en knapp som legger grafen sammen og åpner den", async () => {
+    let veksler = 0
+    const { rerender } = render(Indikator, { indikator, fylke: { kode: "0", navn: "Hele landet" }, apen: false, veksle: () => veksler++ })
+    const knapp = screen.getByRole("button", { name: "Ensomhet blant ungdom" })
+    expect(knapp.getAttribute("aria-expanded")).toBe("false")
+    expect(screen.getByRole("article", { name: "Ensomhet blant ungdom" })).toBeTruthy()
+    expect(screen.queryByRole("table")).toBeNull()
+    knapp.click()
+    expect(veksler).toBe(1)
+    await rerender({ apen: true })
+    expect(knapp.getAttribute("aria-expanded")).toBe("true")
+    expect(screen.getByRole("table")).toBeTruthy()
+})

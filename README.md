@@ -10,7 +10,7 @@ Live: <https://flokken-var.netlify.app/>
 
 - **Historier** (`/historier`): les andres historier, publiser din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB), og søk i listen.
 - **Fagfolk** (`/fagfolk`): oversikt over fagfolk fra databasen, med fritekstsøk.
-- **Tall om psykisk helse** (`/tall`): 22 indikatorer fra FHI og SSB, ti for voksne, elleve for barn og unge og selvmord for alle aldre (blant annet ensomhet, psykiske plager, depressive symptomer, tilfredshet, søvn, mobbing, trivsel på skolen og bruk av fastlege, legevakt og spesialisthelsetjeneste), med fylkesvelger der kildene har fylkestall og nedtrekksliste for aldersgruppe. Hver graf har tekstoppsummering, datatabell, kilde og lisens. Siden viser hjelpetelefoner.
+- **Tall om psykisk helse** (`/tall`): 22 indikatorer fra FHI og SSB, ti for voksne, elleve for barn og unge og selvmord for alle aldre (blant annet ensomhet, psykiske plager, depressive symptomer, tilfredshet, søvn, mobbing, trivsel på skolen og bruk av fastlege, legevakt og spesialisthelsetjeneste), med fylkesvelger der kildene har fylkestall og nedtrekksliste for aldersgruppe. En liste over grafene i valgt aldersgruppe lar brukeren velge hvilke som vises, og hver graf kan legges sammen via overskriften. Valgene beholdes når fylket endres. Hver graf har tekstoppsummering, datatabell, kilde og lisens. Siden viser hjelpetelefoner.
 - **Slette egen historie**: når du publiserer, lager serveren en hemmelig slettenøkkel som lagres i nettleserens `localStorage`. Du kan derfor bare slette historien fra samme nettleser. Det finnes ingen innlogging.
 - **Tilgjengelighet**: hopp-til-innhold-lenke, fokus flyttes til innholdet ved sidebytte, og sidetittelen leses opp av skjermleser.
 

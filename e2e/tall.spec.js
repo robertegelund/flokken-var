@@ -38,3 +38,29 @@ test("aldersgruppe viser bare indikatorene for den gruppen, pluss de som gjelder
     await expect(page.getByRole("article")).toHaveCount(12)
     await expect(page.getByRole("article", { name: "Depressive symptomer blant ungdom" })).toBeVisible()
 })
+
+test("listen over statistikk viser grafene i valgt aldersgruppe, og valget bevares når fylket endres", async ({ page }) => {
+    await page.goto("/tall")
+    await expect(page.getByRole("article")).toHaveCount(22, { timeout: 30_000 })
+    await page.getByLabel("Aldersgruppe").selectOption({ label: "Barn og unge" })
+    const utvalg = page.getByRole("group", { name: /^Velg statistikk/ })
+    await expect(utvalg.getByRole("checkbox")).toHaveCount(12)
+    await expect(utvalg).toHaveAccessibleName("Velg statistikk (12 av 12 vises)")
+
+    await utvalg.getByRole("button", { name: "Skjul alle" }).click()
+    await expect(page.locator("figure")).toHaveCount(0)
+    await utvalg.getByRole("checkbox", { name: "Mobbing på skolen" }).check()
+    await expect(utvalg).toHaveAccessibleName("Velg statistikk (1 av 12 vises)")
+    const mobbing = page.getByRole("article", { name: "Mobbing på skolen" })
+    await expect(mobbing.locator("figure")).toBeVisible()
+    await expect(page.getByRole("button", { name: "Mobbing på skolen" })).toHaveAttribute("aria-expanded", "true")
+
+    await page.getByLabel("Vis tall for").selectOption({ label: "Oslo" })
+    await expect(page.locator("figure")).toHaveCount(1)
+    await expect(mobbing.locator("figcaption")).toHaveText(/^Oslo, prosent\./)
+
+    // Overskriften legger grafen sammen igjen, og listen følger med.
+    await page.getByRole("button", { name: "Mobbing på skolen" }).click()
+    await expect(page.locator("figure")).toHaveCount(0)
+    await expect(utvalg.getByRole("checkbox", { name: "Mobbing på skolen" })).not.toBeChecked()
+})

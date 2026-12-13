@@ -3,6 +3,9 @@
 
     export let indikator
     export let fylke
+    // Lagt sammen vises bare overskriften. Tilstanden eies av siden, så den bevares når fylke endres.
+    export let apen = true
+    export let veksle = () => {}
 
     // Minst 3:1 kontrast mot hvit (WCAG 1.4.11). Seriene skilles også med linjestil (1.4.1).
     const farger = ["#1b64be", "#c2410c", "#047857"]
@@ -23,87 +26,96 @@
     $: xAkseSmal = lagXAkse(indikator.perioder, bredde - venstre - hoyre, 90)
 </script>
 
-<article class="indikator" aria-labelledby="{indikator.id}-tittel">
-    <h2 id="{indikator.id}-tittel">{indikator.tittel}</h2>
-    <p>{indikator.beskrivelse}</p>
-    {#if !harFylke}
-        <p class="merknad">Tallene finnes ikke for {fylke.navn}. Viser hele landet.</p>
-    {/if}
+<article class="indikator" class:lukket={!apen} aria-labelledby="{indikator.id}-tittel">
+    <h2 id="{indikator.id}-tittel">
+        <button type="button" aria-expanded={apen} on:click={veksle}>
+            <svg class="pil" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M5 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+            {indikator.tittel}
+        </button>
+    </h2>
+    {#if apen}
+        <p>{indikator.beskrivelse}</p>
+        {#if !harFylke}
+            <p class="merknad">Tallene finnes ikke for {fylke.navn}. Viser hele landet.</p>
+        {/if}
 
-    <figure>
-        <ul class="tegnforklaring" aria-hidden="true">
-            {#each serier as serie, i (serie.navn)}
-                <li>
-                    <svg width="32" height="12" viewBox="0 0 32 12">
-                        <line x1="0" y1="6" x2="32" y2="6" stroke={farger[i]} stroke-width="2" stroke-dasharray={streker[i]} />
-                    </svg>
-                    {serie.navn}
-                </li>
-            {/each}
-        </ul>
+        <figure>
+            <ul class="tegnforklaring" aria-hidden="true">
+                {#each serier as serie, i (serie.navn)}
+                    <li>
+                        <svg width="32" height="12" viewBox="0 0 32 12">
+                            <line x1="0" y1="6" x2="32" y2="6" stroke={farger[i]} stroke-width="2" stroke-dasharray={streker[i]} />
+                        </svg>
+                        {serie.navn}
+                    </li>
+                {/each}
+            </ul>
 
-        <!-- Skjult for skjermlesere: oppsummeringen og tabellen under har de samme tallene. -->
-        <svg class="diagram" viewBox="0 0 {bredde} {hoyde}" aria-hidden="true">
-            <g transform="translate({venstre},{topp})">
-                <text x={-venstre} y="-18">{indikator.enhet}</text>
-                {#each diagram.ticks as tick (tick.verdi)}
-                    <line x1="0" x2={bredde - venstre - hoyre} y1={tick.y} y2={tick.y} stroke="#d9d9d9" />
-                    <text x="-8" y={tick.y} text-anchor="end" dominant-baseline="middle">{formaterAkse(tick.verdi)}</text>
-                {/each}
-                {#each diagram.xStreker as x (x)}
-                    <line x1={x} x2={x} y1={hoyde - topp - bunn} y2={hoyde - topp - bunn + 5} stroke="#767676" />
-                {/each}
-                {#each [{ akse: xAkse, klasse: "bred" }, { akse: xAkseSmal, klasse: "smal" }] as { akse, klasse } (klasse)}
-                    <g class={klasse}>
-                        {#each akse.etiketter as etikett, i (etikett.tekst)}
-                            <text x={etikett.x} y={hoyde - topp - bunn + 28} text-anchor={etikett.x === 0 ? "start" : i === akse.etiketter.length - 1 ? "end" : "middle"}>{etikett.tekst}</text>
+            <!-- Skjult for skjermlesere: oppsummeringen og tabellen under har de samme tallene. -->
+            <svg class="diagram" viewBox="0 0 {bredde} {hoyde}" aria-hidden="true">
+                <g transform="translate({venstre},{topp})">
+                    <text x={-venstre} y="-18">{indikator.enhet}</text>
+                    {#each diagram.ticks as tick (tick.verdi)}
+                        <line x1="0" x2={bredde - venstre - hoyre} y1={tick.y} y2={tick.y} stroke="#d9d9d9" />
+                        <text x="-8" y={tick.y} text-anchor="end" dominant-baseline="middle">{formaterAkse(tick.verdi)}</text>
+                    {/each}
+                    {#each diagram.xStreker as x (x)}
+                        <line x1={x} x2={x} y1={hoyde - topp - bunn} y2={hoyde - topp - bunn + 5} stroke="#767676" />
+                    {/each}
+                    {#each [{ akse: xAkse, klasse: "bred" }, { akse: xAkseSmal, klasse: "smal" }] as { akse, klasse } (klasse)}
+                        <g class={klasse}>
+                            {#each akse.etiketter as etikett, i (etikett.tekst)}
+                                <text x={etikett.x} y={hoyde - topp - bunn + 28} text-anchor={etikett.x === 0 ? "start" : i === akse.etiketter.length - 1 ? "end" : "middle"}>{etikett.tekst}</text>
+                            {/each}
+                        </g>
+                    {/each}
+                    {#each diagram.linjer as linje, i (i)}
+                        <path d={linje.d} fill="none" stroke={farger[i]} stroke-width="2" stroke-dasharray={streker[i]} stroke-linejoin="round" stroke-linecap="round" />
+                        {#each linje.punkter as [x, y] (x)}
+                            <circle cx={x} cy={y} r="4" fill={farger[i]} stroke="#fff" stroke-width="2" />
                         {/each}
-                    </g>
-                {/each}
-                {#each diagram.linjer as linje, i (i)}
-                    <path d={linje.d} fill="none" stroke={farger[i]} stroke-width="2" stroke-dasharray={streker[i]} stroke-linejoin="round" stroke-linecap="round" />
-                    {#each linje.punkter as [x, y] (x)}
-                        <circle cx={x} cy={y} r="4" fill={farger[i]} stroke="#fff" stroke-width="2" />
                     {/each}
-                {/each}
-            </g>
-        </svg>
+                </g>
+            </svg>
 
-        <p class="aksetittel" aria-hidden="true">{xAkse.tittel}</p>
-        <figcaption>{sted}, {indikator.enhet}. {oppsummer(indikator.perioder, serier)}</figcaption>
-    </figure>
+            <p class="aksetittel" aria-hidden="true">{xAkse.tittel}</p>
+            <figcaption>{sted}, {indikator.enhet}. {oppsummer(indikator.perioder, serier)}</figcaption>
+        </figure>
 
-    <details>
-        <summary>Vis alle tallene i en tabell</summary>
-        <table>
-            <caption>{indikator.tittel}, {sted}, {indikator.enhet}</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Periode</th>
-                    {#each serier as serie (serie.navn)}
-                        <th scope="col">{serie.navn}</th>
-                    {/each}
-                </tr>
-            </thead>
-            <tbody>
-                {#each indikator.perioder as periode, p (periode)}
+        <details>
+            <summary>Vis alle tallene i en tabell</summary>
+            <table>
+                <caption>{indikator.tittel}, {sted}, {indikator.enhet}</caption>
+                <thead>
                     <tr>
-                        <th scope="row">{periode}</th>
+                        <th scope="col">Periode</th>
                         {#each serier as serie (serie.navn)}
-                            <td>{formaterTall(serie.verdier[p])}</td>
+                            <th scope="col">{serie.navn}</th>
                         {/each}
                     </tr>
-                {/each}
-            </tbody>
-        </table>
-        <p class="merknad">– betyr at tallet mangler eller er skjult av personvernhensyn.</p>
-    </details>
+                </thead>
+                <tbody>
+                    {#each indikator.perioder as periode, p (periode)}
+                        <tr>
+                            <th scope="row">{periode}</th>
+                            {#each serier as serie (serie.navn)}
+                                <td>{formaterTall(serie.verdier[p])}</td>
+                            {/each}
+                        </tr>
+                    {/each}
+                </tbody>
+            </table>
+            <p class="merknad">– betyr at tallet mangler eller er skjult av personvernhensyn.</p>
+        </details>
 
-    <p class="kilde">
-        Kilde: <a href={indikator.kildeUrl}>{indikator.kilde}</a>.
-        Lisens: <a href={indikator.lisens.url}>{indikator.lisens.navn}</a>.
-        {indikator.forbehold}
-    </p>
+        <p class="kilde">
+            Kilde: <a href={indikator.kildeUrl}>{indikator.kilde}</a>.
+            Lisens: <a href={indikator.lisens.url}>{indikator.lisens.navn}</a>.
+            {indikator.forbehold}
+        </p>
+    {/if}
 </article>
 
 <style>
@@ -115,6 +127,10 @@
         line-height: 1.5;
     }
 
+    .lukket {
+        margin-bottom: 1.5rem;
+    }
+
     figure {
         margin: 0;
     }
@@ -123,6 +139,36 @@
         font-size: 2.4rem;
         font-weight: 400;
         margin-bottom: 0.5rem;
+    }
+
+    h2 button {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+        margin: 0;
+        padding: 0.4rem 0;
+        border: none;
+        background: none;
+        color: inherit;
+        font-weight: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .pil {
+        flex: none;
+        transition: transform 0.15s;
+    }
+
+    [aria-expanded="true"] .pil {
+        transform: rotate(90deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pil {
+            transition: none;
+        }
     }
 
     .tegnforklaring {
