@@ -122,11 +122,12 @@ test("andre metoder enn GET gir 405", async () => {
 
 test("lesJsonStat tåler index som objekt, glisne verdier og manglende tall", () => {
     const ds = {
-        class: "dataset", id: ["A", "B"], size: [2, 2],
-        dimension: { A: { category: { index: { y: 1, x: 0 } } }, B: { category: { index: ["1", "2"] } } },
-        value: { 0: "..", 1: 5, 2: null, 3: 7 },
+        class: "dataset", id: ["A", "B"], size: [2, 3],
+        dimension: { A: { category: { index: { y: 1, x: 0 } } }, B: { category: { index: ["1", "2", "3"] } } },
+        // FHI bruker ".." og "." for tall som mangler eller er skjult.
+        value: { 0: "..", 1: 5, 2: ".", 3: null, 4: "", 5: 7 },
     }
-    assert.deepEqual(lesJsonStat(ds), [{ A: "x", B: "2", verdi: 5 }, { A: "y", B: "2", verdi: 7 }])
+    assert.deepEqual(lesJsonStat(ds), [{ A: "x", B: "2", verdi: 5 }, { A: "y", B: "3", verdi: 7 }])
     assert.throws(() => lesJsonStat({ class: "collection" }))
     assert.throws(() => lesJsonStat({ ...ds, value: [Infinity] }), /Ugyldig tallverdi/)
 })
