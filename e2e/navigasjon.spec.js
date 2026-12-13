@@ -36,22 +36,29 @@ test("direkte lenke til en underside virker (SPA-omdirigering)", async ({ page }
 
 test("undersider ligger under hovedpunktet sitt i menyen", async ({ page }) => {
     await page.goto("/tall")
-    const historiene = page.locator("summary", { hasText: "Historiene" })
+    const knapp = page.getByRole("button", { name: "Undersider for Historiene" })
     const delLenke = page.getByRole("link", { name: "Del din historie" })
-    await expect(delLenke).toBeHidden()
+    await expect(knapp).toHaveAttribute("aria-expanded", "false")
 
     // Tastatur: åpne med Enter, lukk med Escape og få fokus tilbake.
-    await historiene.focus()
+    await knapp.focus()
     await page.keyboard.press("Enter")
-    await expect(delLenke).toBeVisible()
+    await expect(knapp).toHaveAttribute("aria-expanded", "true")
     await page.keyboard.press("Escape")
     await expect(delLenke).toBeHidden()
-    await expect(historiene).toBeFocused()
+    await expect(knapp).toBeFocused()
 
-    await historiene.click()
+    // Lukkes når fokus eller klikk havner utenfor.
+    await page.keyboard.press("Enter")
+    await page.getByRole("link", { name: "Fagfolk", exact: true }).focus()
+    await expect(delLenke).toBeHidden()
+    await knapp.click()
+    await page.locator("body").click({ position: { x: 5, y: 600 } })
+    await expect(delLenke).toBeHidden()
+
+    await knapp.click()
     await delLenke.click()
     await expect(page).toHaveURL(/\/historier\/del-din-historie$/)
     await expect(delLenke).toBeHidden()
-    await historiene.click()
-    await expect(delLenke).toHaveAttribute("aria-current", "page")
+    await expect(page.getByRole("link", { name: "Historiene" })).toHaveAttribute("aria-current", "true")
 })

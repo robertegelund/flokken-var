@@ -11,7 +11,7 @@ test("hovedflyt: del historie med bilde, finn den, søk etter den og slett den",
     await page.getByRole("button", { name: "Del din historie" }).click()
     await expect(page.getByText("Historien din er delt")).toBeVisible()
 
-    await page.locator("summary", { hasText: "Historiene" }).click()
+    await page.getByRole("button", { name: "Undersider for Historiene" }).click()
     await page.getByRole("link", { name: "Flokkhistorier" }).click()
     await expect(page).toHaveURL(/\/historier$/)
     const kort = page.locator("article").filter({ hasText: tittel })
