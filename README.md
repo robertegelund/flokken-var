@@ -64,7 +64,7 @@ Bruker du VS Code, kan du åpne prosjektet i samme container med «Reopen in Con
 | CodeQL (sikkerhetsanalyse) | GitHub (standardoppsett i repoinnstillingene) | |
 | Visuell og manuell UU-vurdering (kontrast i bilder, skjermleser, forståelig tekst) | Lokalt eller i Deploy Preview | |
 
-GitHub Actions kjører ved hver push til alle grener, så en gren er testet før det lages en PR. Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
+GitHub Actions kjører CI på pull requests mot master før merge, og kan startes for hånd på en gren under Actions (Run workflow). Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
 
 ### Uten Docker
 
