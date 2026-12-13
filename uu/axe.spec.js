@@ -5,8 +5,7 @@ const sider = [
     { sti: "/", navn: "Forside" },
     { sti: "/historier", navn: "Historiene", venterPa: "UU-testhistorie" },
     { sti: "/historier/del-din-historie", navn: "Del din historie" },
-    { sti: "/fagfolk", navn: "Fagfolk og influencere", venterPa: "Testa" },
-    { sti: "/fagfolk/fagfolk", navn: "Fagfolk", venterPa: "Testa" },
+    { sti: "/fagfolk", navn: "Fagfolk", venterPa: "Testa" },
     { sti: "/finnes-ikke", navn: "Side ikke funnet" },
 ]
 

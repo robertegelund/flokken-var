@@ -1,6 +1,6 @@
 import type { Config, Context } from "@netlify/functions";
 import { timingSafeEqual } from "node:crypto";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { flokkmedlemmer } from "../../db/schema.js";
 
@@ -15,6 +15,10 @@ const erAdmin = (req: Request) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 
+// Influensere er fjernet fra appen. Rader med annen kategori kan fortsatt ligge
+// i databasen til de slettes med en migrasjon, så alle lesinger filtrerer på fagfolk.
+const erFagfolk = eq(flokkmedlemmer.kategori, "fagfolk");
+
 // Admin-curated content, not user-submitted like stories - no delete
 // endpoint here on purpose, and creation is gated behind the admin key above.
 export default async (req: Request, context: Context) => {
@@ -27,19 +31,14 @@ export default async (req: Request, context: Context) => {
 
   if (req.method === "GET") {
     if (id) {
-      const [medlem] = await db.select().from(flokkmedlemmer).where(eq(flokkmedlemmer.id, Number(id)));
+      const [medlem] = await db.select().from(flokkmedlemmer).where(and(eq(flokkmedlemmer.id, Number(id)), erFagfolk));
       if (!medlem) {
         return new Response("Not found", { status: 404 });
       }
       return Response.json(medlem);
     }
 
-    const kategori = new URL(req.url).searchParams.get("kategori");
-    const alleMedlemmer = kategori
-      ? await db.select().from(flokkmedlemmer).where(eq(flokkmedlemmer.kategori, kategori)).orderBy(asc(flokkmedlemmer.id))
-      : await db.select().from(flokkmedlemmer).orderBy(asc(flokkmedlemmer.id));
-
-    return Response.json(alleMedlemmer);
+    return Response.json(await db.select().from(flokkmedlemmer).where(erFagfolk).orderBy(asc(flokkmedlemmer.id)));
   }
 
   if (req.method === "POST") {
@@ -55,13 +54,10 @@ export default async (req: Request, context: Context) => {
     } catch {
       return new Response("Invalid JSON", { status: 400 });
     }
-    const { fornavn, etternavn, tittel, beskrivelse, bildeUrl, kategori } = body ?? {};
+    const { fornavn, etternavn, tittel, beskrivelse, bildeUrl } = body ?? {};
 
-    if (!fornavn || !tittel || !beskrivelse || !kategori) {
-      return new Response("fornavn, tittel, beskrivelse and kategori are required", { status: 400 });
-    }
-    if (kategori !== "fagfolk" && kategori !== "influensere") {
-      return new Response("kategori must be 'fagfolk' or 'influensere'", { status: 400 });
+    if (!fornavn || !tittel || !beskrivelse) {
+      return new Response("fornavn, tittel and beskrivelse are required", { status: 400 });
     }
 
     const [medlem] = await db
@@ -72,7 +68,7 @@ export default async (req: Request, context: Context) => {
         tittel,
         beskrivelse,
         bildeUrl: bildeUrl || null,
-        kategori,
+        kategori: "fagfolk",
       })
       .returning();
 

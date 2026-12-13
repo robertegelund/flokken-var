@@ -1,6 +1,6 @@
 # Flokken vår
 
-Flokken vår er en webapp der folk kan lese og dele historier om livet og psykisk helse, og finne informasjon om fagfolk og influensere som jobber med temaet.
+Flokken vår er en webapp der folk kan lese og dele historier om livet og psykisk helse, og finne informasjon om fagfolk som jobber med temaet.
 
 Live: <https://flokken-var.netlify.app/>
 
@@ -9,7 +9,7 @@ Live: <https://flokken-var.netlify.app/>
 ## Funksjoner
 
 - **Historier** (`/historier`): les andres historier, publiser din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB), og søk i listen.
-- **Fagfolk og influensere** (`/fagfolk`): oversikt over personer fra databasen, med kategorifilter og fritekstsøk.
+- **Fagfolk** (`/fagfolk`): oversikt over fagfolk fra databasen, med fritekstsøk.
 - **Slette egen historie**: når du publiserer, lager serveren en hemmelig slettenøkkel som lagres i nettleserens `localStorage`. Du kan derfor bare slette historien fra samme nettleser. Det finnes ingen innlogging.
 - **Tilgjengelighet**: hopp-til-innhold-lenke, fokus flyttes til innholdet ved sidebytte, og sidetittelen leses opp av skjermleser.
 
@@ -28,7 +28,7 @@ Live: <https://flokken-var.netlify.app/>
 | Endepunkt | Metoder | Beskrivelse |
 |---|---|---|
 | `/api/stories[/:id]` | GET, POST, DELETE | Historier. DELETE krever headeren `x-slettenokkel` og sletter også bildet. |
-| `/api/flokkmedlemmer[/:id]` | GET, POST | Fagfolk og influensere. `?kategori=fagfolk` eller `?kategori=influensere` filtrerer. POST krever headeren `x-admin-nokkel` lik miljøvariabelen `FLOKK_ADMIN_NOKKEL`. Uten variabelen er POST stengt. |
+| `/api/flokkmedlemmer[/:id]` | GET, POST | Fagfolk. POST krever headeren `x-admin-nokkel` lik miljøvariabelen `FLOKK_ADMIN_NOKKEL`. Uten variabelen er POST stengt. |
 | `/api/pictures[/:key]` | GET, POST | Bildeopplasting til Netlify Blobs. Ingen liste og ingen sletting: bildet slettes sammen med historien. |
 
 ## Kom i gang

@@ -8,7 +8,7 @@
 	const sidetitler = {
 		"": "Forside",
 		historier: "Historiene",
-		fagfolk: "Fagfolk og influencere"
+		fagfolk: "Fagfolk"
 	}
 
 	$: segmenter = $rute.path.split("/").filter(Boolean)

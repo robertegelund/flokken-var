@@ -4,9 +4,9 @@ test("tilbake- og fremknappene i nettleseren følger klientruteren", async ({ pa
     await page.goto("/")
     await page.getByRole("link", { name: /Les andres og del dine egne historier/ }).click()
     await expect(page).toHaveURL(/\/historier$/)
-    await page.getByRole("link", { name: "Fagfolk + Influencere" }).click()
+    await page.getByRole("link", { name: "Fagfolk", exact: true }).click()
     await expect(page).toHaveURL(/\/fagfolk$/)
-    await expect(page).toHaveTitle("Fagfolk og influencere – Flokken vår.")
+    await expect(page).toHaveTitle("Fagfolk – Flokken vår.")
 
     await page.goBack()
     await expect(page).toHaveURL(/\/historier$/)
@@ -17,16 +17,9 @@ test("tilbake- og fremknappene i nettleseren følger klientruteren", async ({ pa
     await expect(page).toHaveURL(/\/historier$/)
 })
 
-test("filtrene i fagfolk bytter liste og markerer valgt filter", async ({ page }) => {
-    await page.goto("/fagfolk")
-    await page.getByRole("link", { name: "Influensere", exact: true }).click()
-    await expect(page).toHaveURL(/\/fagfolk\/influensere$/)
-    await expect(page.getByRole("link", { name: "Influensere", exact: true })).toHaveAttribute("aria-current", "page")
-})
-
 test("søk i adressen fylles inn i søkefeltet", async ({ page }) => {
     await page.goto("/fagfolk?sok=psykolog")
-    await expect(page.getByRole("textbox", { name: "Søk blant fagfolk og influencere" })).toHaveValue("psykolog")
+    await expect(page.getByRole("textbox", { name: "Søk blant fagfolk" })).toHaveValue("psykolog")
 })
 
 test("ukjent adresse viser 404-siden", async ({ page }) => {

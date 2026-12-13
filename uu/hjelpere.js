@@ -24,7 +24,7 @@ export const leggInnTestdata = async (request) => {
     if (!medlemmer.some(m => m.fornavn === "Testa")) {
         const svar = await request.post("/api/flokkmedlemmer", {
             headers: { "x-admin-nokkel": process.env.FLOKK_ADMIN_NOKKEL ?? "lokal-utvikling" },
-            data: { fornavn: "Testa", etternavn: "Testesen", tittel: "Psykolog", beskrivelse: "Brukes i UU-testene.", kategori: "fagfolk" },
+            data: { fornavn: "Testa", etternavn: "Testesen", tittel: "Psykolog", beskrivelse: "Brukes i UU-testene." },
         })
         expect(svar.ok()).toBe(true)
     }

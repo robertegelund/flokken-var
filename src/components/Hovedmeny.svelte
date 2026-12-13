@@ -4,7 +4,7 @@
     const hovedmenyValg = [
         { sti: "/", tittel: "Forside" },
         { sti: "/historier", tittel: "Historiene" },
-        { sti: "/fagfolk", tittel: "Fagfolk + Influencere" }
+        { sti: "/fagfolk", tittel: "Fagfolk" }
     ]
 
     $: gjeldendeSide = "/" + ($rute.path.split("/").filter(Boolean)[0] ?? "")
