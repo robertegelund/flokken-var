@@ -65,3 +65,10 @@ test("midtklikk overlates til nettleseren", () => {
     lenkeKlikk("/fagfolk")(event)
     expect(event.defaultPrevented).toBe(false)
 })
+
+test("skråstrek på slutten gir samme side", () => {
+    naviger("/historier/", { fokuser: false })
+    expect(get(rute).path).toBe("/historier")
+    naviger("/", { fokuser: false })
+    expect(get(rute).path).toBe("/")
+})

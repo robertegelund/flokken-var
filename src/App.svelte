@@ -1,49 +1,44 @@
 <script>
-	import { rute } from "./utils/router.js"
-	import Velkommen from "./pages/Velkommen.svelte"
-	import Flokken from "./pages/Flokken.svelte"
-	import Historier from "./pages/Historier.svelte"
-	import Tall from "./pages/Tall.svelte"
-	import SidenFinnesIkke from "./pages/SidenFinnesIkke.svelte"
+	import { rute, naviger, settSokIUrl } from "./utils/router.js"
+	import { finnSide } from "./sider.js"
+	import Hovedmeny from "./components/Hovedmeny.svelte"
 
-	const sidetitler = {
-		"": "Forside",
-		historier: "Historiene",
-		fagfolk: "Fagfolk",
-		tall: "Tall om psykisk helse"
+	$: ({ side, tittel, komponent } = finnSide($rute.path))
+	$: document.title = `${tittel} – Flokken vår.`
+
+	// Søket gjelder hele listen, så vi bytter til den når brukeren skriver, ikke når feltet
+	// får fokus. Kontekstbytte ved fokus bryter WCAG 3.2.1 Ved fokus.
+	const oppdaterSok = (event) => {
+		if ($rute.path !== side.sti) naviger(side.sti, { erstatt: true, fokuser: false })
+		settSokIUrl(event.currentTarget.value)
 	}
-
-	$: segmenter = $rute.path.split("/").filter(Boolean)
-	$: side = segmenter[0] ?? ""
-	$: sidetittel = sidetitler[side] ?? "Side ikke funnet"
-
-	$: document.title = `${sidetittel} – Flokken vår.`
 </script>
 
 <a href="#hovedinnhold" class="hopp-til-innhold">Hopp til hovedinnhold</a>
 
-<div class="sr-only" role="status" aria-live="polite">{sidetittel}</div>
+<div class="sr-only" role="status" aria-live="polite">{tittel}</div>
+
+<!-- Forsiden har lenkene i selve innholdet og ingen meny. -->
+{#if $rute.path !== "/"}
+	<header>
+		<nav aria-label="Hovedmeny">
+			<ul>
+				<Hovedmeny />
+			</ul>
+		</nav>
+		{#if side?.sok}
+			<search>
+				<input value={$rute.sok} on:input={oppdaterSok} placeholder={side.sok} aria-label={side.sok}>
+			</search>
+		{/if}
+	</header>
+{/if}
 
 <main>
-	{#if side === ""}
-		<Velkommen />
-	{:else if side === "historier"}
-		<Historier />
-	{:else if side === "fagfolk"}
-		<Flokken />
-	{:else if side === "tall"}
-		<Tall />
-	{:else}
-		<SidenFinnesIkke />
-	{/if}
+	<svelte:component this={komponent} />
 </main>
 
 <style>
-	main {
-		height: 100vh;
-		height: 100dvh;
-	}
-
 	.hopp-til-innhold {
 		position: absolute;
 		left: -9999px;

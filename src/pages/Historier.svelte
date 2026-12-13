@@ -1,10 +1,9 @@
 <script>
     import { onMount } from "svelte"
     import { hentHistorier } from "../utils/historie-handtering.js"
-    import { rute, naviger, settSokIUrl } from "../utils/router.js"
+    import { rute } from "../utils/router.js"
     import FlokkHistorier from "../components/FlokkHistorier.svelte"
     import HistorieSkjema from "../components/HistorieSkjema.svelte"
-    import Hovedmeny from "../components/Hovedmeny.svelte"
 
     $: aktivFane = $rute.path === "/historier/del-din-historie" ? "HistorieSkjema" : "FlokkHistorier"
     $: historieSokeord = $rute.sok
@@ -23,29 +22,7 @@
     $: valgteFlokkHistorier = flokkHistorieUtvalg.filter( historie =>
         historie.title.toLowerCase().includes(historieSokeord.toLowerCase()) ||
         historie.content.toLowerCase().includes(historieSokeord.toLowerCase()))
-
-    // Søket gjelder hele listen, så vi bytter til den når brukeren skriver, ikke når feltet
-    // får fokus. Kontekstbytte ved fokus bryter WCAG 3.2.1 og gjør resten av siden
-    // (f.eks. skjemaet) umulig å nå med Tab.
-    const oppdaterSokeord = (event) => {
-        if (aktivFane !== "FlokkHistorier") naviger("/historier", { erstatt: true, fokuser: false })
-        settSokIUrl(event.target.value)
-    }
 </script>
-
-<nav aria-label="Hovedmeny">
-    <ul>
-        <Hovedmeny />
-        <li>
-            <input
-                value={historieSokeord}
-                on:input={oppdaterSokeord}
-                placeholder="Søk i historier"
-                aria-label="Søk i historier"
-            >
-        </li>
-    </ul>
-</nav>
 
 <section id="hovedinnhold" tabindex="-1">
     <h1 class="sr-only">{aktivFane === "FlokkHistorier" ? "Flokkhistorier" : "Del din historie"}</h1>

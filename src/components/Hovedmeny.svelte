@@ -1,22 +1,8 @@
 <script>
     import { rute, lenkeKlikk } from "../utils/router.js"
+    import { sider, finnSide } from "../sider.js"
 
-    // Hele menystrukturen. Nye undersider legges i `undersider` til sitt hovedpunkt.
-    const hovedmenyValg = [
-        { sti: "/", tittel: "Forside" },
-        {
-            sti: "/historier",
-            tittel: "Historiene",
-            undersider: [
-                { sti: "/historier", tittel: "Flokkhistorier" },
-                { sti: "/historier/del-din-historie", tittel: "Del din historie" }
-            ]
-        },
-        { sti: "/fagfolk", tittel: "Fagfolk" },
-        { sti: "/tall", tittel: "Tall" }
-    ]
-
-    $: gjeldendeSide = "/" + ($rute.path.split("/").filter(Boolean)[0] ?? "")
+    $: gjeldendeSide = finnSide($rute.path).side?.sti
 
     // Undermenyen vises ved hover og fokus (CSS). Escape skjuler den til musen
     // eller fokuset forlater den (WCAG 1.4.13 Innhold ved hover eller fokus).
@@ -36,7 +22,7 @@
 
 <svelte:window on:keydown={skjulMedEscape} on:mouseover={visIgjenUtenfor} on:focusin={visIgjenUtenfor} />
 
-{#each hovedmenyValg as menyvalg (menyvalg.sti)}
+{#each sider as menyvalg (menyvalg.sti)}
     <li class:undermeny={menyvalg.undersider} class:skjult>
         <!-- "page" på selve siden, "true" når en av undersidene vises. -->
         <a

@@ -2,7 +2,8 @@ import { writable } from "svelte/store"
 import { tick } from "svelte"
 
 const lesRute = () => ({
-    path: window.location.pathname,
+    // "/historier/" og "/historier" er samme side.
+    path: window.location.pathname.replace(/(.)\/$/, "$1"),
     sok: new URLSearchParams(window.location.search).get("sok") || ""
 })
 
