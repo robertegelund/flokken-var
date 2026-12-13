@@ -1,0 +1,22 @@
+name: Midlertidig sjekk av FHI-tabell 344
+
+# Fjernes før merge. Viser hvilke kombinasjoner som har tall for fylker.
+on:
+  push:
+    branches: [claude/project-thread-wec1em]
+
+permissions:
+  contents: read
+
+jobs:
+  sjekk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Hent tabell 344 for Oslo og Vestland
+        run: |
+          set -eu
+          curl -fsS -X POST https://statistikk-data.fhi.no/api/open/v1/nokkel/Table/344/data \
+            -H 'content-type: application/json' \
+            -d '{"dimensions":[{"code":"GEO","filter":"item","values":["03","46"]},{"code":"AAR","filter":"bottom","values":["2"]},{"code":"KJONN","filter":"all","values":["*"]},{"code":"ALDER","filter":"all","values":["*"]},{"code":"AARSAK","filter":"all","values":["*"]},{"code":"MEASURE_TYPE","filter":"all","values":["*"]}],"response":{"format":"csv3"}}' \
+            | grep -v '\.\.' | head -60
