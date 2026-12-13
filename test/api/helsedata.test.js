@@ -106,9 +106,9 @@ test("feiler kildene, brukes de gamle tallene videre", async (t) => {
     assert.equal((await svar.json()).hentet, "2020-01-01T00:00:00.000Z")
 })
 
-test("ugyldige tall fra en kilde lagres ikke", async () => {
+test("en kilde uten tall lagres ikke", async () => {
     await lager.setJSON("siste", { hentet: "2020-01-01T00:00:00.000Z", indikatorer: [] })
-    verdi = () => "<script>"
+    verdi = () => ".."
     const data = await (await hent()).json()
     assert.equal(data.hentet, "2020-01-01T00:00:00.000Z")
     assert.equal((await lager.get("siste", { type: "json" })).hentet, "2020-01-01T00:00:00.000Z")
@@ -124,10 +124,11 @@ test("lesJsonStat tåler index som objekt, glisne verdier og manglende tall", ()
     const ds = {
         class: "dataset", id: ["A", "B"], size: [2, 2],
         dimension: { A: { category: { index: { y: 1, x: 0 } } }, B: { category: { index: ["1", "2"] } } },
-        value: { 1: 5, 2: null, 3: 7 },
+        value: { 0: "..", 1: 5, 2: null, 3: 7 },
     }
     assert.deepEqual(lesJsonStat(ds), [{ A: "x", B: "2", verdi: 5 }, { A: "y", B: "2", verdi: 7 }])
     assert.throws(() => lesJsonStat({ class: "collection" }))
+    assert.throws(() => lesJsonStat({ ...ds, value: [Infinity] }), /Ugyldig tallverdi/)
 })
 
 test("periodeNavn og tilSerier", () => {

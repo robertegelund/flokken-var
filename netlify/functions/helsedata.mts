@@ -29,7 +29,7 @@ type JsonStat = {
   id: string[];
   size: number[];
   dimension: Record<string, { category: { index: string[] | Record<string, number> } }>;
-  value: (number | null)[] | Record<string, number | null>;
+  value: (number | string | null)[] | Record<string, number | string | null>;
 };
 
 // Gjør om et JSON-stat2-datasett til rader med én kategorikode per dimensjon.
@@ -41,8 +41,9 @@ export const lesJsonStat = (ds: JsonStat) => {
   });
   const rader: Record<string, string | number>[] = [];
   for (const [i, verdi] of Object.entries(ds.value)) {
-    if (verdi === null) continue;
-    if (!Number.isFinite(verdi)) throw new Error(`Ugyldig tallverdi: ${JSON.stringify(verdi).slice(0, 40)}`);
+    // Manglende tall er null eller et symbol som "..", og hoppes over.
+    if (typeof verdi !== "number") continue;
+    if (!Number.isFinite(verdi)) throw new Error("Ugyldig tallverdi");
     const rad: Record<string, string | number> = { verdi };
     let rest = Number(i);
     for (let d = ds.id.length - 1; d >= 0; d--) {
