@@ -1,8 +1,9 @@
 name: CI
 
-# Kjører ved hver push, slik at en gren er testet før noen lager en PR.
+# Kjører på pull requests mot master før merge. Kan også startes for hånd på en gren.
 on:
-  push:
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
