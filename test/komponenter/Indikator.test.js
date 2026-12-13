@@ -34,12 +34,12 @@ test("har overskrift, tekstoppsummering, tabell og synlig kilde", () => {
 test("viser tall for valgt fylke", () => {
     vis({ kode: "03", navn: "Oslo" })
     expect(screen.getByText(/^Oslo, prosent\. Alle: 9 i 2024 og 11 i 2025\.$/)).toBeTruthy()
-    expect(screen.queryByText(/finnes ikke for/)).toBeNull()
+    expect(screen.queryByText(/Ingen tall for/)).toBeNull()
 })
 
 test("sier fra og viser hele landet når fylket mangler tall", () => {
     vis({ kode: "46", navn: "Vestland" })
-    expect(screen.getByText("Tallene finnes ikke for Vestland. Viser hele landet.")).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Ensomhet blant ungdom Ingen tall for Vestland, viser hele landet" })).toBeTruthy()
     expect(screen.getByRole("table", { name: /Hele landet/ })).toBeTruthy()
 })
 

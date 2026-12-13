@@ -1,5 +1,5 @@
 <script>
-    import { formaterTall, formaterAkse, oppsummer, lagDiagram, lagXAkse } from "../utils/helsedata.js"
+    import { formaterTall, formaterAkse, oppsummer, lagDiagram, lagXAkse, fylkesmerknad } from "../utils/helsedata.js"
 
     export let indikator
     export let fylke
@@ -17,9 +17,9 @@
     const topp = 40
     const bunn = 36
 
-    $: harFylke = indikator.serier[fylke.kode] !== undefined
+    $: merknad = fylkesmerknad(indikator, fylke)
     $: serier = indikator.serier[fylke.kode] ?? indikator.serier["0"]
-    $: sted = harFylke ? fylke.navn : "Hele landet"
+    $: sted = merknad ? "Hele landet" : fylke.navn
     $: diagram = lagDiagram(indikator.perioder, serier, bredde - venstre - hoyre, hoyde - topp - bunn)
     // To sett med årstall: tettere på brede skjermer, glissent der skriften er større (se CSS).
     $: xAkse = lagXAkse(indikator.perioder, bredde - venstre - hoyre, 50)
@@ -32,14 +32,14 @@
             <svg class="pil" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M5 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" />
             </svg>
-            {indikator.tittel}
+            <span>
+                {indikator.tittel}
+                {#if merknad}<span class="merkelapp">{merknad}</span>{/if}
+            </span>
         </button>
     </h2>
     {#if apen}
         <p>{indikator.beskrivelse}</p>
-        {#if !harFylke}
-            <p class="merknad">Tallene finnes ikke for {fylke.navn}. Viser hele landet.</p>
-        {/if}
 
         <figure>
             <ul class="tegnforklaring" aria-hidden="true">
@@ -143,7 +143,7 @@
 
     h2 button {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 1rem;
         width: 100%;
         margin: 0;
@@ -156,8 +156,10 @@
         cursor: pointer;
     }
 
+    /* Midt på første linje i overskriften, også når merknaden gir en linje til. */
     .pil {
         flex: none;
+        margin-top: 1rem;
         transition: transform 0.15s;
     }
 

@@ -22,7 +22,9 @@ test("fylkesvelgeren bytter tall der kilden har fylker, og sier fra der den ikke
     const depresjon = page.getByRole("article", { name: "Depressive symptomer blant ungdom" })
     await expect(depresjon.locator("figcaption")).toHaveText(/^Oslo, prosent\./)
     const helsevern = page.getByRole("article", { name: "Pasienter i psykisk helsevern for voksne" })
-    await expect(helsevern.getByText("Tallene finnes ikke for Oslo. Viser hele landet.")).toBeVisible()
+    await expect(helsevern.getByRole("button")).toHaveAccessibleName("Pasienter i psykisk helsevern for voksne Ingen tall for Oslo, viser hele landet")
+    await expect(page.getByRole("checkbox", { name: "Pasienter i psykisk helsevern for voksne Ingen tall for Oslo, viser hele landet" })).toBeChecked()
+    await expect(depresjon.getByText(/Ingen tall for/)).toHaveCount(0)
     await expect(helsevern.locator("figcaption")).toHaveText(/^Hele landet, pasienter\./)
 })
 

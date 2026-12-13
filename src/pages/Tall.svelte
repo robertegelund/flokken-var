@@ -2,7 +2,7 @@
     import { onMount } from "svelte"
     import Hovedmeny from "../components/Hovedmeny.svelte"
     import Indikator from "../components/Indikator.svelte"
-    import { hentHelsedata, formaterDato } from "../utils/helsedata.js"
+    import { hentHelsedata, formaterDato, fylkesmerknad } from "../utils/helsedata.js"
 
     const hjelpetelefoner = [
         { nummer: "113", tekst: "Medisinsk nødhjelp" },
@@ -95,11 +95,15 @@
                 <button type="button" on:click={() => visAlle(false)}>Skjul alle</button>
             </div>
             <ul>
-                {#each indikatorer as { id, tittel } (id)}
+                {#each indikatorer as indikator (indikator.id)}
+                    {@const merknad = fylkesmerknad(indikator, fylke)}
                     <li>
                         <label>
-                            <input type="checkbox" checked={!skjult.has(id)} on:change={(e) => vis(id, e.currentTarget.checked)} />
-                            {tittel}
+                            <input type="checkbox" checked={!skjult.has(indikator.id)} on:change={(e) => vis(indikator.id, e.currentTarget.checked)} />
+                            <span>
+                                {indikator.tittel}
+                                {#if merknad}<span class="merkelapp">{merknad}</span>{/if}
+                            </span>
                         </label>
                     </li>
                 {/each}

@@ -164,3 +164,14 @@ nav input {
 		flex-direction: column;
 	}
 }
+/* Merknad på tallsiden når et fylke mangler tall. Synlig tekst, ikke bare farge. */
+.merkelapp {
+	display: block;
+	width: fit-content;
+	margin-top: 0.3rem;
+	padding: 0 0.6rem;
+	border: 1px solid #c2410c;
+	border-radius: 0.3rem;
+	color: #9a3412;
+	font-size: 1.5rem;
+}
