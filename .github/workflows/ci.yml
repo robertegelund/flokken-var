@@ -1,8 +1,9 @@
 name: CI
 
-# Kjører ved hver push, slik at en gren er testet før noen lager en PR.
+# Kjører på pull requests mot master før merge. Kan også startes for hånd på en gren.
 on:
-  push:
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +22,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Først, så feil i workflow-filene vises etter sekunder og ikke etter bygget.
+      - name: Lint av workflow-filene (actionlint)
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -44,10 +50,6 @@ jobs:
             exit 1
           fi
       - run: npm run build
-      - name: Lint av workflow-filene (actionlint)
-        run: |
-          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint -color
 
   # Prosjektspesifikt: starter dev-miljøet i Docker og tester API-et mot lokal database og Blobs.
   docker-og-api:

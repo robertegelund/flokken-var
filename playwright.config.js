@@ -14,5 +14,7 @@ export default defineConfig({
         locale: "nb-NO",
         launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
         trace: "retain-on-failure",
+        // Et steg som henger, feiler med navnet sitt i stedet for som tidsavbrudd for hele testen.
+        actionTimeout: 10_000,
     },
 })
