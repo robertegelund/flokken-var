@@ -8,9 +8,10 @@ Live: <https://flokken-var.netlify.app/>
 
 ## Funksjoner
 
-- **Historier** (`/historier`): les andres historier, publiser din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB), og søk i listen.
-- **Fagfolk** (`/fagfolk`): oversikt over fagfolk fra databasen, med fritekstsøk.
-- **Tall om psykisk helse** (`/tall`): seks indikatorer fra FHI og SSB (depressive symptomer, ensomhet og livskvalitet blant ungdom, tilfredshet med livet blant voksne, selvmord og pasienter i psykisk helsevern), med fylkesvelger der kildene har fylkestall. Hver graf har tekstoppsummering, datatabell, kilde og lisens. Siden viser hjelpetelefoner.
+- **Historiene** (`/historier`): les andres historier og søk i listen. Under `/historier/del-din-historie` publiserer du din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB).
+- **Fagfolk** (`/fagfolk`): oversikt over fagfolk fra databasen, med fritekstsøk. Influensere er fjernet, og migrasjonen `fjern_influensere` sletter radene deres og kolonnen `kategori`.
+- **Tall om psykisk helse** (`/tall`): seks indikatorer fra FHI og SSB (depressive symptomer, ensomhet og livskvalitet blant ungdom, tilfredshet med livet blant voksne, selvmord og pasienter i psykisk helsevern), med fylkesvelger der kildene har fylkestall. Hver graf har tekstoppsummering, datatabell, kilde og lisens (FHI: NLOD 2.0, SSB: CC BY 4.0). Siden viser hjelpetelefoner.
+- **Hovedmeny**: Forside, Historiene, Fagfolk og Tall. Undersider ligger under sitt hovedpunkt (feltet `undersider` i `src/components/Hovedmeny.svelte`) og felles ut ved hover og tastaturfokus. Escape skjuler undermenyen.
 - **Slette egen historie**: når du publiserer, lager serveren en hemmelig slettenøkkel som lagres i nettleserens `localStorage`. Du kan derfor bare slette historien fra samme nettleser. Det finnes ingen innlogging.
 - **Tilgjengelighet**: hopp-til-innhold-lenke, fokus flyttes til innholdet ved sidebytte, og sidetittelen leses opp av skjermleser.
 
