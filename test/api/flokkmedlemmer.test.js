@@ -4,7 +4,7 @@ import { kall } from "./kall.mjs"
 import flokkmedlemmer from "../../netlify/functions/flokkmedlemmer.mts"
 
 const NOKKEL = "test-admin-nokkel"
-const medlem = { fornavn: "Kari", tittel: "Psykolog", beskrivelse: "B", kategori: "fagfolk" }
+const medlem = { fornavn: "Kari", tittel: "Psykolog", beskrivelse: "B" }
 const opprett = (body, headers = { "x-admin-nokkel": NOKKEL }) =>
     kall(flokkmedlemmer, "POST", "/api/flokkmedlemmer", { body, headers })
 
@@ -34,19 +34,16 @@ test("sikkerhet: uten FLOKK_ADMIN_NOKKEL er skriving stengt for alle", async () 
 for (const [navn, body] of [
     ["ugyldig JSON", "{"],
     ["mangler tittel", { ...medlem, tittel: undefined }],
-    ["ugyldig kategori", { ...medlem, kategori: "andre" }],
 ]) {
     test(`POST gir 400 ved ${navn}`, async () => {
         assert.equal((await opprett(body)).status, 400)
     })
 }
 
-test("GET filtrerer på kategori og henter ett medlem", async () => {
-    await opprett({ ...medlem, fornavn: "Inga", kategori: "influensere" })
+test("GET lister medlemmer og henter ett medlem", async () => {
+    await opprett(medlem)
     const alle = await (await kall(flokkmedlemmer, "GET", "/api/flokkmedlemmer")).json()
-    const influensere = await (await kall(flokkmedlemmer, "GET", "/api/flokkmedlemmer?kategori=influensere")).json()
-    assert.ok(alle.length > influensere.length)
-    assert.ok(influensere.every(m => m.kategori === "influensere"))
+    assert.ok(alle.length > 0)
     const id = String(alle[0].id)
     assert.equal((await kall(flokkmedlemmer, "GET", `/api/flokkmedlemmer/${id}`, { params: { id } })).status, 200)
 })

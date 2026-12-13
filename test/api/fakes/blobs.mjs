@@ -6,6 +6,8 @@ export const getStore = (navn) => {
     const lager = lagre.get(navn)
     return {
         set: async (key, data, { metadata } = {}) => { lager.set(key, { data, metadata }) },
+        setJSON: async (key, data) => { lager.set(key, { data: JSON.stringify(data) }) },
+        get: async (key) => (lager.has(key) ? JSON.parse(lager.get(key).data) : null),
         getWithMetadata: async (key) => lager.get(key) ?? null,
         delete: async (key) => { lager.delete(key) },
         list: async () => ({ blobs: [...lager.keys()].map(key => ({ key })) }),

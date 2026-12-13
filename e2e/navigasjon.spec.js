@@ -4,9 +4,9 @@ test("tilbake- og fremknappene i nettleseren følger klientruteren", async ({ pa
     await page.goto("/")
     await page.getByRole("link", { name: /Les andres og del dine egne historier/ }).click()
     await expect(page).toHaveURL(/\/historier$/)
-    await page.getByRole("link", { name: "Fagfolk + Influencere" }).click()
+    await page.getByRole("link", { name: "Fagfolk", exact: true }).click()
     await expect(page).toHaveURL(/\/fagfolk$/)
-    await expect(page).toHaveTitle("Fagfolk og influencere – Flokken vår.")
+    await expect(page).toHaveTitle("Fagfolk – Flokken vår.")
 
     await page.goBack()
     await expect(page).toHaveURL(/\/historier$/)
@@ -17,16 +17,9 @@ test("tilbake- og fremknappene i nettleseren følger klientruteren", async ({ pa
     await expect(page).toHaveURL(/\/historier$/)
 })
 
-test("filtrene i fagfolk bytter liste og markerer valgt filter", async ({ page }) => {
-    await page.goto("/fagfolk")
-    await page.getByRole("link", { name: "Influensere", exact: true }).click()
-    await expect(page).toHaveURL(/\/fagfolk\/influensere$/)
-    await expect(page.getByRole("link", { name: "Influensere", exact: true })).toHaveAttribute("aria-current", "page")
-})
-
 test("søk i adressen fylles inn i søkefeltet", async ({ page }) => {
     await page.goto("/fagfolk?sok=psykolog")
-    await expect(page.getByRole("textbox", { name: "Søk blant fagfolk og influencere" })).toHaveValue("psykolog")
+    await expect(page.getByRole("textbox", { name: "Søk blant fagfolk" })).toHaveValue("psykolog")
 })
 
 test("ukjent adresse viser 404-siden", async ({ page }) => {
@@ -39,4 +32,39 @@ test("direkte lenke til en underside virker (SPA-omdirigering)", async ({ page }
     const svar = await page.goto("/historier/del-din-historie")
     expect(svar.status()).toBe(200)
     await expect(page.getByRole("button", { name: "Del din historie" })).toBeVisible()
+})
+
+test("undersider ligger under hovedpunktet sitt i menyen", async ({ page }) => {
+    await page.goto("/tall")
+    const historiene = page.getByRole("link", { name: "Historiene" })
+    const delLenke = page.getByRole("link", { name: "Del din historie" })
+    const undermeny = page.locator(".undermeny > ul")
+    await expect(undermeny).toHaveCSS("opacity", "0")
+
+    // Mus: vises ved hover og kan klikkes.
+    await historiene.hover()
+    await expect(undermeny).toHaveCSS("opacity", "1")
+
+    // Tastatur: Tab går inn i undermenyen, Escape skjuler den og fokus går til hovedpunktet.
+    await page.mouse.move(0, 0)
+    await historiene.focus()
+    await page.keyboard.press("Tab")
+    await expect(page.getByRole("link", { name: "Flokkhistorier" })).toBeFocused()
+    await expect(undermeny).toHaveCSS("opacity", "1")
+    await page.keyboard.press("Escape")
+    await expect(historiene).toBeFocused()
+    await expect(undermeny).toHaveCSS("opacity", "0")
+
+    await historiene.hover()
+    await page.mouse.move(0, 0)
+    await historiene.hover()
+    await delLenke.click()
+    await expect(page).toHaveURL(/\/historier\/del-din-historie$/)
+    await expect(historiene).toHaveAttribute("aria-current", "true")
+})
+
+test("undersidene vises fast på mobil", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await page.goto("/tall")
+    await expect(page.locator(".undermeny > ul")).toHaveCSS("opacity", "1")
 })

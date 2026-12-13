@@ -34,12 +34,7 @@ export default async (req: Request, context: Context) => {
       return Response.json(medlem);
     }
 
-    const kategori = new URL(req.url).searchParams.get("kategori");
-    const alleMedlemmer = kategori
-      ? await db.select().from(flokkmedlemmer).where(eq(flokkmedlemmer.kategori, kategori)).orderBy(asc(flokkmedlemmer.id))
-      : await db.select().from(flokkmedlemmer).orderBy(asc(flokkmedlemmer.id));
-
-    return Response.json(alleMedlemmer);
+    return Response.json(await db.select().from(flokkmedlemmer).orderBy(asc(flokkmedlemmer.id)));
   }
 
   if (req.method === "POST") {
@@ -55,13 +50,10 @@ export default async (req: Request, context: Context) => {
     } catch {
       return new Response("Invalid JSON", { status: 400 });
     }
-    const { fornavn, etternavn, tittel, beskrivelse, bildeUrl, kategori } = body ?? {};
+    const { fornavn, etternavn, tittel, beskrivelse, bildeUrl } = body ?? {};
 
-    if (!fornavn || !tittel || !beskrivelse || !kategori) {
-      return new Response("fornavn, tittel, beskrivelse and kategori are required", { status: 400 });
-    }
-    if (kategori !== "fagfolk" && kategori !== "influensere") {
-      return new Response("kategori must be 'fagfolk' or 'influensere'", { status: 400 });
+    if (!fornavn || !tittel || !beskrivelse) {
+      return new Response("fornavn, tittel and beskrivelse are required", { status: 400 });
     }
 
     const [medlem] = await db
@@ -72,7 +64,6 @@ export default async (req: Request, context: Context) => {
         tittel,
         beskrivelse,
         bildeUrl: bildeUrl || null,
-        kategori,
       })
       .returning();
 

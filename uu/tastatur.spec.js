@@ -46,7 +46,7 @@ test("alle interaktive elementer nås med Tab, har synlig fokus og fanger ikke f
 })
 
 // 3.2.1 Ved fokus: å tabbe forbi søkefeltet skal ikke bytte side.
-for (const sti of ["/historier/del-din-historie", "/fagfolk/fagfolk"]) {
+for (const sti of ["/historier/del-din-historie", "/fagfolk"]) {
     test(`søkefeltet bytter ikke side ved fokus (${sti})`, async ({ page }) => {
         await page.goto(sti)
         await page.getByRole("textbox", { name: /Søk/ }).focus()

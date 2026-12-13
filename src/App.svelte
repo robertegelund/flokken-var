@@ -3,12 +3,14 @@
 	import Velkommen from "./pages/Velkommen.svelte"
 	import Flokken from "./pages/Flokken.svelte"
 	import Historier from "./pages/Historier.svelte"
+	import Tall from "./pages/Tall.svelte"
 	import SidenFinnesIkke from "./pages/SidenFinnesIkke.svelte"
 
 	const sidetitler = {
 		"": "Forside",
 		historier: "Historiene",
-		fagfolk: "Fagfolk og influencere"
+		fagfolk: "Fagfolk",
+		tall: "Tall om psykisk helse"
 	}
 
 	$: segmenter = $rute.path.split("/").filter(Boolean)
@@ -29,6 +31,8 @@
 		<Historier />
 	{:else if side === "fagfolk"}
 		<Flokken />
+	{:else if side === "tall"}
+		<Tall />
 	{:else}
 		<SidenFinnesIkke />
 	{/if}
