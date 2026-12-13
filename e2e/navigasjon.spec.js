@@ -67,6 +67,20 @@ test("undersider ligger under hovedpunktet sitt i menyen", async ({ page }) => {
     await expect(historiene).toHaveAttribute("aria-current", "true")
 })
 
+// 1.4.13: undermenyen som vises ved hover, skal kunne nås med pekeren uten å forsvinne.
+test("pekeren kan flyttes gradvis fra «Historiene» ned i undermenyen og klikke der", async ({ page }) => {
+    await page.goto("/tall")
+    await page.getByRole("link", { name: "Historiene" }).hover()
+    const flokk = page.getByRole("link", { name: "Flokkhistorier" })
+    await expect(page.locator(".undermeny > ul")).toHaveCSS("opacity", "1")
+    const boks = await flokk.boundingBox()
+    await page.mouse.move(boks.x + boks.width / 2, boks.y + boks.height / 2, { steps: 15 })
+    await expect(page.locator(".undermeny > ul")).toHaveCSS("opacity", "1")
+    await page.mouse.down()
+    await page.mouse.up()
+    await expect(page).toHaveURL(/\/historier$/)
+})
+
 test("undersidene vises fast på mobil", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 })
     await page.goto("/tall")
