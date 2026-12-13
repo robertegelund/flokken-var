@@ -1,4 +1,5 @@
 <script>
+    import { slide } from "svelte/transition"
     import { rute, lenkeKlikk } from "../utils/router.js"
 
     // Hele menystrukturen. Nye undersider legges i `undersider` til sitt hovedpunkt.
@@ -17,6 +18,9 @@
     ]
 
     $: gjeldendeSide = "/" + ($rute.path.split("/").filter(Boolean)[0] ?? "")
+
+    // Kort utfelling, slått av for dem som har valgt redusert bevegelse.
+    const utfelling = { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180 }
 
     // Stien til hovedpunktet med åpen undermeny, eller null.
     let apen = null
@@ -61,7 +65,7 @@
                 <span aria-hidden="true">▾</span>
             </button>
             {#if apen === menyvalg.sti}
-                <ul>
+                <ul transition:slide={utfelling}>
                     {#each menyvalg.undersider as underside (underside.sti)}
                         <li>
                             <a
@@ -109,10 +113,17 @@
         transform: rotate(180deg);
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .vis-undersider span {
+            transition: none;
+        }
+    }
+
     .undermeny ul {
         position: absolute;
         top: 100%;
-        left: 50%;
+        /* Midtstilt under lenketeksten: flytt halve pilknappens bredde mot venstre. */
+        left: calc(50% - 2.2rem);
         transform: translateX(-50%);
         z-index: 200;
         flex-direction: column;
@@ -130,7 +141,7 @@
     @media (max-width: 640px) {
         .undermeny ul {
             position: static;
-            transform: none;
+            transform: translateX(-2.2rem);
             border: none;
             padding: 0.5rem 0 0;
         }
