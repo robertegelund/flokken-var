@@ -1,6 +1,5 @@
 <script>
     import { onMount } from "svelte"
-    import Hovedmeny from "../components/Hovedmeny.svelte"
     import Indikator from "../components/Indikator.svelte"
     import { hentHelsedata, formaterDato } from "../utils/helsedata.js"
 
@@ -33,12 +32,6 @@
     $: indikatorer = data?.indikatorer.filter(i =>
         valgtAldersgruppe === "alle" || i.aldersgruppe === valgtAldersgruppe || i.aldersgruppe === "alle") ?? []
 </script>
-
-<nav aria-label="Hovedmeny">
-    <ul>
-        <Hovedmeny />
-    </ul>
-</nav>
 
 <section id="hovedinnhold" tabindex="-1" class="tall">
     <h1>Tall om psykisk helse i Norge</h1>
