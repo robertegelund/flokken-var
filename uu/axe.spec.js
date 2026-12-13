@@ -7,6 +7,8 @@ const sider = [
     { sti: "/historier/del-din-historie", navn: "Del din historie" },
     { sti: "/fagfolk", navn: "Fagfolk og influencere", venterPa: "Testa" },
     { sti: "/fagfolk/fagfolk", navn: "Fagfolk", venterPa: "Testa" },
+    // Henter ekte tall fra FHI og SSB første gang, derfor lengre ventetid under.
+    { sti: "/tall", navn: "Tall om psykisk helse", venterPa: "Depressive symptomer blant ungdom" },
     { sti: "/finnes-ikke", navn: "Side ikke funnet" },
 ]
 
@@ -15,7 +17,7 @@ test.beforeAll(async ({ request }) => leggInnTestdata(request))
 for (const { sti, navn, venterPa } of sider) {
     test(`axe: ${navn} (${sti}) har ingen WCAG 2.1 AA-brudd`, async ({ page }) => {
         await page.goto(sti)
-        if (venterPa) await expect(page.getByText(venterPa).first()).toBeVisible()
+        if (venterPa) await expect(page.getByText(venterPa).first()).toBeVisible({ timeout: 30_000 })
         await expect(page).toHaveTitle(/Flokken vår/)
         await sjekkAxe(page)
     })
@@ -24,7 +26,7 @@ for (const { sti, navn, venterPa } of sider) {
     test(`reflow: ${navn} (${sti}) får ikke vannrett rulling i 320 px`, async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 640 })
         await page.goto(sti)
-        if (venterPa) await expect(page.getByText(venterPa).first()).toBeVisible()
+        if (venterPa) await expect(page.getByText(venterPa).first()).toBeVisible({ timeout: 30_000 })
         const forBred = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
         expect(forBred).toBe(false)
     })
