@@ -84,7 +84,10 @@ jobs:
           curl -fsS "$U"/api/stories | jq -e "all(.id != $ID)"
           curl -fsS -X POST "$U"/api/pictures -H 'content-type: image/jpeg' --data-binary @public/images/per.jpg | jq -e .key
           # Ekte kall mot FHI og SSB: fanger opp endrede tabeller eller dimensjoner.
-          curl -fsS --max-time 60 "$U"/api/helsedata | jq -e '(.indikatorer | length == 7) and all(.indikatorer[]; (.perioder | length > 0) and (.serier["0"] | length > 0))'
+          # Hver indikator må ha minst ett tall for hele landet. Oversikten viser antall tall per geografi.
+          curl -fsS --max-time 60 "$U"/api/helsedata > helsedata.json
+          jq -r '.indikatorer[] | "\(.id): \(.perioder | first)–\(.perioder | last), " + ([.serier | to_entries[] | "\(.key)=\([.value[].verdier[] | numbers] | length)"] | join(" "))' helsedata.json
+          jq -e '(.indikatorer | length == 22) and all(.indikatorer[]; [.serier["0"][]?.verdier[] | numbers] | length > 0)' helsedata.json
 
       - name: Logger ved feil
         if: failure()

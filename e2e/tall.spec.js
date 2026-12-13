@@ -6,7 +6,7 @@ test("tallsiden viser alle indikatorene med tabell, kilde og hjelpetelefoner", a
     await page.getByRole("link", { name: "Se tall om psykisk helse i Norge." }).click()
     await expect(page).toHaveTitle("Tall om psykisk helse – Flokken vår.")
     await expect(page.getByRole("link", { name: "116 123" })).toHaveAttribute("href", "tel:116123")
-    await expect(page.getByRole("article")).toHaveCount(7, { timeout: 30_000 })
+    await expect(page.getByRole("article")).toHaveCount(22, { timeout: 30_000 })
 
     const depresjon = page.getByRole("article", { name: "Depressive symptomer blant ungdom" })
     await expect(depresjon.locator("figcaption")).toHaveText(/^Hele landet, prosent\. Alle: \d/)
@@ -28,12 +28,12 @@ test("fylkesvelgeren bytter tall der kilden har fylker, og sier fra der den ikke
 
 test("aldersgruppe viser bare indikatorene for den gruppen, pluss de som gjelder alle aldre", async ({ page }) => {
     await page.goto("/tall")
-    await expect(page.getByRole("article")).toHaveCount(7, { timeout: 30_000 })
+    await expect(page.getByRole("article")).toHaveCount(22, { timeout: 30_000 })
     await page.getByLabel("Aldersgruppe").selectOption({ label: "Voksne" })
-    await expect(page.getByRole("article")).toHaveCount(3)
+    await expect(page.getByRole("article")).toHaveCount(11)
     await expect(page.getByRole("article", { name: "Tilfredshet med livet blant voksne" })).toBeVisible()
     await expect(page.getByRole("article", { name: "Selvmord" })).toBeVisible()
     await page.getByLabel("Aldersgruppe").selectOption({ label: "Barn og unge" })
-    await expect(page.getByRole("article")).toHaveCount(5)
+    await expect(page.getByRole("article")).toHaveCount(12)
     await expect(page.getByRole("article", { name: "Depressive symptomer blant ungdom" })).toBeVisible()
 })
