@@ -42,7 +42,7 @@ export const lesJsonStat = (ds: JsonStat) => {
   const rader: Record<string, string | number>[] = [];
   for (const [i, verdi] of Object.entries(ds.value)) {
     if (verdi === null) continue;
-    if (!Number.isFinite(verdi)) throw new Error("Ugyldig tallverdi");
+    if (!Number.isFinite(verdi)) throw new Error(`Ugyldig tallverdi: ${JSON.stringify(verdi).slice(0, 40)}`);
     const rad: Record<string, string | number> = { verdi };
     let rest = Number(i);
     for (let d = ds.id.length - 1; d >= 0; d--) {
