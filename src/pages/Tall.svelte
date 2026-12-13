@@ -16,8 +16,8 @@
     let laster = true
     let valgtFylke = "0"
     let valgtAldersgruppe = "alle"
-    // Id-ene til grafene brukeren har lagt sammen. Gjelder på tvers av fylke og aldersgruppe.
-    let skjult = new Set()
+    // Id-ene til grafene brukeren har åpnet. Gjelder på tvers av fylke og aldersgruppe.
+    let apne = new Set()
 
     const aldersgrupper = [
         { kode: "alle", navn: "Alle aldersgrupper" },
@@ -34,18 +34,16 @@
     // Indikatorer for alle aldre (som selvmord) vises uansett valg.
     $: iAldersgruppe = data?.indikatorer.filter(i =>
         valgtAldersgruppe === "alle" || i.aldersgruppe === valgtAldersgruppe || i.aldersgruppe === "alle") ?? []
-    // Bare indikatorer med tall for valgt fylke vises, både i listen og som grafer.
+    // Bare indikatorer med tall for valgt fylke vises.
     $: indikatorer = iAldersgruppe.filter(i => i.serier[valgtFylke])
-    $: antallApne = indikatorer.filter(i => !skjult.has(i.id)).length
     $: utenfor = iAldersgruppe.length - indikatorer.length
 
-    const vis = (id, apen) => {
-        if (apen) skjult.delete(id)
-        else skjult.add(id)
-        skjult = skjult
+    const veksle = (id) => {
+        if (!apne.delete(id)) apne.add(id)
+        apne = apne
     }
-    const visAlle = (apen) => {
-        for (const { id } of indikatorer) vis(id, apen)
+    const apneAlle = (apen) => {
+        apne = new Set(apen ? indikatorer.map(i => i.id) : [])
     }
 </script>
 
@@ -91,33 +89,23 @@
         </div>
         <p class="hentet">Tallene ble hentet fra kildene {formaterDato(data.hentet)}, og hentes på nytt hver måned.</p>
 
-        <fieldset class="utvalg">
-            <legend>Velg statistikk ({antallApne} av {indikatorer.length} vises)</legend>
+        <div class="kontroller">
+            <p>Velg en overskrift for å se grafen og tallene.</p>
             <div class="knapper">
-                <button type="button" on:click={() => visAlle(true)}>Vis alle</button>
-                <button type="button" on:click={() => visAlle(false)}>Skjul alle</button>
+                <button type="button" on:click={() => apneAlle(true)}>Åpne alle</button>
+                <button type="button" on:click={() => apneAlle(false)}>Lukk alle</button>
             </div>
-            <ul>
-                {#each indikatorer as { id, tittel } (id)}
-                    <li>
-                        <label>
-                            <input type="checkbox" checked={!skjult.has(id)} on:change={(e) => vis(id, e.currentTarget.checked)} />
-                            {tittel}
-                        </label>
-                    </li>
-                {/each}
-            </ul>
-            {#if utenfor}
-                <p class="utenfor">
-                    {utenfor === 1 ? "Én graf" : `${utenfor} grafer`} i denne aldersgruppen har ikke tall for {fylke.navn}
-                    og vises ikke. Velg «Hele landet» for å se alle.
-                </p>
-            {/if}
-        </fieldset>
+        </div>
+        {#if utenfor}
+            <p class="utenfor">
+                {utenfor === 1 ? "Én graf" : `${utenfor} grafer`} i denne aldersgruppen har ikke tall for {fylke.navn}
+                og vises ikke. Velg «Hele landet» for å se alle.
+            </p>
+        {/if}
     {/if}
 
     {#each indikatorer as indikator (indikator.id)}
-        <Indikator {indikator} {fylke} apen={!skjult.has(indikator.id)} veksle={() => vis(indikator.id, skjult.has(indikator.id))} />
+        <Indikator {indikator} {fylke} apen={apne.has(indikator.id)} veksle={() => veksle(indikator.id)} />
     {/each}
 
     <aside class="hjelp" aria-labelledby="hjelp-tittel">
@@ -193,21 +181,24 @@
         margin-left: 1rem;
     }
 
-    .utvalg {
-        border: 1px solid #d9d9d9;
-        padding: 1rem 2rem 1.5rem;
-        margin: 4rem 0;
+    .kontroller {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+        margin: 4rem 0 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #d9d9d9;
     }
 
-    legend {
-        padding: 0 0.5rem;
+    .kontroller p {
+        margin: 0;
     }
 
     .knapper {
         display: flex;
-        flex-wrap: wrap;
         gap: 1rem;
-        margin: 0.5rem 0 1rem;
     }
 
     .knapper button {
@@ -215,34 +206,7 @@
         padding: 0.5rem 1.5rem;
     }
 
-    /* To kolonner der det er plass. Global CSS gjør ul til en flex-rad. */
-    .utvalg ul {
-        display: block;
-        columns: 2 28rem;
-        font-size: inherit;
-        margin: 0;
-    }
-
-    .utvalg li {
-        padding: 0.2rem 0;
-        text-align: left;
-        break-inside: avoid;
-    }
-
     .utenfor {
-        margin: 1rem 0 0;
-    }
-
-    .utvalg label {
-        display: flex;
-        align-items: baseline;
-        gap: 0.8rem;
-        cursor: pointer;
-    }
-
-    input[type="checkbox"] {
-        flex: none;
-        width: 1.8rem;
-        height: 1.8rem;
+        margin: 0 0 1rem;
     }
 </style>

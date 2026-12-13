@@ -28,10 +28,10 @@
 <article class="indikator" class:lukket={!apen} aria-labelledby="{indikator.id}-tittel">
     <h2 id="{indikator.id}-tittel">
         <button type="button" aria-expanded={apen} on:click={veksle}>
-            <svg class="pil" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <svg class="pil" width="20" height="20" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M5 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" />
             </svg>
-            {indikator.tittel}
+            <span class="tittel">{indikator.tittel}</span>
         </button>
     </h2>
     {#if apen}
@@ -118,13 +118,15 @@
     .indikator {
         width: 100%;
         max-width: 70rem;
-        margin: 0 0 6rem;
+        margin: 0;
+        padding-bottom: 4rem;
+        border-bottom: 1px solid #d9d9d9;
         font-size: 1.7rem;
         line-height: 1.5;
     }
 
     .lukket {
-        margin-bottom: 1.5rem;
+        padding-bottom: 0;
     }
 
     figure {
@@ -134,7 +136,7 @@
     h2 {
         font-size: 2.4rem;
         font-weight: 400;
-        margin-bottom: 0.5rem;
+        margin: 0;
     }
 
     h2 button {
@@ -143,7 +145,7 @@
         gap: 1rem;
         width: 100%;
         margin: 0;
-        padding: 0.4rem 0;
+        padding: 1.2rem 0.5rem;
         border: none;
         background: none;
         color: inherit;
@@ -152,8 +154,25 @@
         cursor: pointer;
     }
 
+    /* Hover og pil viser at overskriften kan klikkes. Fokusringen kommer fra global.css. */
+    /* Lange ord som «spesialisthelsetjenesten» brytes heller enn å gi vannrett rulling (1.4.10). */
+    .tittel {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+    }
+
+    h2 button:hover {
+        background: #f2f6fb;
+    }
+
+    h2 button:hover .tittel {
+        text-decoration: underline;
+    }
+
     .pil {
         flex: none;
+        color: #1b64be;
         transition: transform 0.15s;
     }
 

@@ -30,7 +30,7 @@ jobs:
           node --import ./test/api/registrer.mjs --input-type=module -e '
             const { default: helsedata } = await import("./netlify/functions/helsedata.mts");
             const svar = await helsedata(new Request("http://localhost/api/helsedata"));
-            if (!svar.ok) throw new Error(`Svarte ${svar.status}`);
+            if (!svar.ok) throw new Error("Svarte " + svar.status);
             process.stdout.write(await svar.text());
           ' > helsedata.json
       # Hver indikator må ha minst ett tall for hele landet. Oversikten viser antall tall per geografi.
