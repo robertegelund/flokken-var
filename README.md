@@ -4,13 +4,14 @@ Flokken vår er en webapp der folk kan lese og dele historier om livet og psykis
 
 Live: <https://flokken-var.netlify.app/>
 
-> Prototype. Historiene og personene er fiktive.
+> **Testversjon under arbeid.** Alle historier og fagfolk i appen er fiktive.
 
 ## Funksjoner
 
-- **Historier** (`/historier`): les andres historier, publiser din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB), og søk i listen.
+- **Historiene** (`/historier`): les andres historier og søk i listen. Under `/historier/del-din-historie` publiserer du din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB).
 - **Fagfolk** (`/fagfolk`): oversikt over fagfolk fra databasen, med fritekstsøk.
-- **Tall om psykisk helse** (`/tall`): 22 indikatorer fra FHI og SSB, ti for voksne, elleve for barn og unge og selvmord for alle aldre (blant annet ensomhet, psykiske plager, depressive symptomer, tilfredshet, søvn, mobbing, trivsel på skolen og bruk av fastlege, legevakt og spesialisthelsetjeneste), med fylkesvelger der kildene har fylkestall og nedtrekksliste for aldersgruppe. Hver graf har tekstoppsummering, datatabell, kilde og lisens. Siden viser hjelpetelefoner.
+- **Tall om psykisk helse** (`/tall`): 22 indikatorer fra FHI og SSB, ti for voksne, elleve for barn og unge og selvmord for alle aldre (blant annet ensomhet, psykiske plager, depressive symptomer, tilfredshet, søvn, mobbing, trivsel på skolen og bruk av fastlege, legevakt og spesialisthelsetjeneste), med fylkesvelger der kildene har fylkestall og nedtrekksliste for aldersgruppe. Hver graf har tekstoppsummering, datatabell, kilde og lisens (FHI: NLOD 2.0, SSB: CC BY 4.0). Siden viser hjelpetelefoner.
+- **Hovedmeny**: Forside, Historiene, Fagfolk og Tall. Undersider ligger under sitt hovedpunkt (feltet `undersider` i `src/components/Hovedmeny.svelte`) og felles ut ved hover og tastaturfokus. Escape skjuler undermenyen.
 - **Slette egen historie**: når du publiserer, lager serveren en hemmelig slettenøkkel som lagres i nettleserens `localStorage`. Du kan derfor bare slette historien fra samme nettleser. Det finnes ingen innlogging.
 - **Tilgjengelighet**: hopp-til-innhold-lenke, fokus flyttes til innholdet ved sidebytte, og sidetittelen leses opp av skjermleser.
 
