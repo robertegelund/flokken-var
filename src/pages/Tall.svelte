@@ -107,6 +107,10 @@
         </fieldset>
     {/if}
 
+    {#each indikatorer as indikator (indikator.id)}
+        <Indikator {indikator} {fylke} apen={!skjult.has(indikator.id)} veksle={() => vis(indikator.id, skjult.has(indikator.id))} />
+    {/each}
+
     <aside class="hjelp" aria-labelledby="hjelp-tittel">
         <h2 id="hjelp-tittel">Trenger du noen å snakke med?</h2>
         <ul>
@@ -115,10 +119,6 @@
             {/each}
         </ul>
     </aside>
-
-    {#each indikatorer as indikator (indikator.id)}
-        <Indikator {indikator} {fylke} apen={!skjult.has(indikator.id)} veksle={() => vis(indikator.id, skjult.has(indikator.id))} />
-    {/each}
 </section>
 
 <style>
@@ -148,7 +148,7 @@
         border: 1px solid #d9d9d9;
         border-left: 0.6rem solid #1b64be;
         padding: 1.5rem 2rem;
-        margin: 0 0 5rem;
+        margin: 2rem 0;
     }
 
     .hjelp h2 {
