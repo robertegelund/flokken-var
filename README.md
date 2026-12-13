@@ -10,6 +10,7 @@ Live: <https://flokken-var.netlify.app/>
 
 - **Historier** (`/historier`): les andres historier, publiser din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB), og søk i listen.
 - **Fagfolk** (`/fagfolk`): oversikt over fagfolk fra databasen, med fritekstsøk.
+- **Tall om psykisk helse** (`/tall`): seks indikatorer fra FHI og SSB (depressive symptomer, ensomhet og livskvalitet blant ungdom, tilfredshet med livet blant voksne, selvmord og pasienter i psykisk helsevern), med fylkesvelger der kildene har fylkestall. Hver graf har tekstoppsummering, datatabell, kilde og lisens. Siden viser hjelpetelefoner.
 - **Slette egen historie**: når du publiserer, lager serveren en hemmelig slettenøkkel som lagres i nettleserens `localStorage`. Du kan derfor bare slette historien fra samme nettleser. Det finnes ingen innlogging.
 - **Tilgjengelighet**: hopp-til-innhold-lenke, fokus flyttes til innholdet ved sidebytte, og sidetittelen leses opp av skjermleser.
 
@@ -29,6 +30,7 @@ Live: <https://flokken-var.netlify.app/>
 |---|---|---|
 | `/api/stories[/:id]` | GET, POST, DELETE | Historier. DELETE krever headeren `x-slettenokkel` og sletter også bildet. |
 | `/api/flokkmedlemmer[/:id]` | GET, POST | Fagfolk. POST krever headeren `x-admin-nokkel` lik miljøvariabelen `FLOKK_ADMIN_NOKKEL`. Uten variabelen er POST stengt. |
+| `/api/helsedata` | GET | Tallene til `/tall`. Lagres i Netlify Blobs og hentes på nytt fra FHI Statistikk og SSB PxWebApi når de er eldre enn 30 dager. Feiler hentingen, brukes de lagrede tallene. Svaret caches i CDN i et døgn. |
 | `/api/pictures[/:key]` | GET, POST | Bildeopplasting til Netlify Blobs. Ingen liste og ingen sletting: bildet slettes sammen med historien. |
 
 ## Kom i gang
@@ -82,12 +84,12 @@ Databaseskjemaet ligger i `db/schema.ts`. Nye migrasjoner lages med `npx drizzle
 
 ```
 src/
-  pages/        Velkommen, Historier, Flokken (fagfolk), SidenFinnesIkke
+  pages/        Velkommen, Historier, Flokken (fagfolk), Tall, SidenFinnesIkke
   components/   Hovedmeny, historie- og medlemskomponenter, HistorieSkjema
   utils/        ruter, API-kall og håndtering av slettenøkler
 test/           enhets- og API-tester (node --test), komponenter/ med Vitest-tester
 netlify/
-  functions/    API (stories, flokkmedlemmer, pictures)
+  functions/    API (stories, flokkmedlemmer, pictures, helsedata)
   database/     SQL-migrasjoner
 db/             Drizzle-skjema og databaseklient
 public/         index.html og global.css
@@ -98,3 +100,4 @@ public/         index.html og global.css
 - Det finnes ingen brukerkontoer. Eierskap til en historie avgjøres bare av slettenøkkelen i nettleseren.
 - Hvis bildet lastes opp, men lagringen av historien feiler, blir bildet liggende igjen i Netlify Blobs.
 - Lokalt (`netlify dev`, CLI 27.29.0) blir 403- og 404-svar fra API-et ikke riktige: CLI-en prøver da stier som `/api/stories/5.html` og kaller funksjonen på nytt. I produksjon og Deploy Previews virker feilkodene som de skal.
+- Røyktesten, UU-testene og E2E-testene for `/tall` henter ekte tall fra FHI og SSB. Er kildene nede, feiler de testene uten at koden er feil. Tabellnumre og dimensjoner står i `netlify/functions/helsedata.mts`, og røyktesten fanger opp om kildene endrer dem.

@@ -10,6 +10,7 @@
         Selv om du føler deg aleine, er du ikke aleine. Du er en del av en flokk. Vår felles flokk.
         <a href="/historier" class="lenke-knapp" on:click={lenkeKlikk("/historier")}><b>Les andres og del dine egne historier.</b></a>
         <a href="/fagfolk" class="lenke-knapp" on:click={lenkeKlikk("/fagfolk")}><b>Møt fagfolk.</b></a>
+        <a href="/tall" class="lenke-knapp" on:click={lenkeKlikk("/tall")}><b>Se tall om psykisk helse i Norge.</b></a>
     </p>
 </section>
 
