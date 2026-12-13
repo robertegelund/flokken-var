@@ -1,5 +1,5 @@
 <script>
-    import { formaterTall, formaterAkse, oppsummer, lagDiagram, lagXAkse, fylkesmerknad } from "../utils/helsedata.js"
+    import { formaterTall, formaterAkse, oppsummer, lagDiagram, lagXAkse } from "../utils/helsedata.js"
 
     export let indikator
     export let fylke
@@ -17,9 +17,8 @@
     const topp = 40
     const bunn = 36
 
-    $: merknad = fylkesmerknad(indikator, fylke)
-    $: serier = indikator.serier[fylke.kode] ?? indikator.serier["0"]
-    $: sted = merknad ? "Hele landet" : fylke.navn
+    // Siden viser bare indikatorer som har tall for valgt fylke.
+    $: serier = indikator.serier[fylke.kode]
     $: diagram = lagDiagram(indikator.perioder, serier, bredde - venstre - hoyre, hoyde - topp - bunn)
     // To sett med årstall: tettere på brede skjermer, glissent der skriften er større (se CSS).
     $: xAkse = lagXAkse(indikator.perioder, bredde - venstre - hoyre, 50)
@@ -32,10 +31,7 @@
             <svg class="pil" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M5 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" />
             </svg>
-            <span>
-                {indikator.tittel}
-                {#if merknad}<span class="merkelapp">{merknad}</span>{/if}
-            </span>
+            {indikator.tittel}
         </button>
     </h2>
     {#if apen}
@@ -81,13 +77,13 @@
             </svg>
 
             <p class="aksetittel" aria-hidden="true">{xAkse.tittel}</p>
-            <figcaption>{sted}, {indikator.enhet}. {oppsummer(indikator.perioder, serier)}</figcaption>
+            <figcaption>{fylke.navn}, {indikator.enhet}. {oppsummer(indikator.perioder, serier)}</figcaption>
         </figure>
 
         <details>
             <summary>Vis alle tallene i en tabell</summary>
             <table>
-                <caption>{indikator.tittel}, {sted}, {indikator.enhet}</caption>
+                <caption>{indikator.tittel}, {fylke.navn}, {indikator.enhet}</caption>
                 <thead>
                     <tr>
                         <th scope="col">Periode</th>
@@ -143,7 +139,7 @@
 
     h2 button {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 1rem;
         width: 100%;
         margin: 0;
@@ -156,10 +152,8 @@
         cursor: pointer;
     }
 
-    /* Midt på første linje i overskriften, også når merknaden gir en linje til. */
     .pil {
         flex: none;
-        margin-top: 1rem;
         transition: transform 0.15s;
     }
 

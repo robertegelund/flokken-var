@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { hentHelsedata, formaterTall, formaterAkse, formaterDato, oppsummer, lagDiagram, lagXAkse, fylkesmerknad } from "../src/utils/helsedata.js"
+import { hentHelsedata, formaterTall, formaterAkse, formaterDato, oppsummer, lagDiagram, lagXAkse } from "../src/utils/helsedata.js"
 
 test("formaterTall bruker norsk desimalkomma og tankestrek for manglende tall", () => {
     assert.equal(formaterTall(14.25), "14,3")
@@ -68,10 +68,4 @@ test("hentHelsedata gir data, eller null ved feil", async (t) => {
     t.mock.method(console, "error", () => {})
     t.mock.method(globalThis, "fetch", async () => { throw new Error("nett") })
     assert.equal(await hentHelsedata(), null)
-})
-
-test("fylkesmerknad sier fra bare når fylket mangler tall", () => {
-    const indikator = { serier: { 0: [], "03": [] } }
-    assert.equal(fylkesmerknad(indikator, { kode: "03", navn: "Oslo" }), "")
-    assert.equal(fylkesmerknad(indikator, { kode: "55", navn: "Troms" }), "Ingen tall for Troms, viser hele landet")
 })

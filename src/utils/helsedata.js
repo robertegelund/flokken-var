@@ -71,7 +71,3 @@ export const lagXAkse = (perioder, bredde, etikettbredde) => {
         : "År"
     return { etiketter, tittel }
 }
-
-// Tekst når indikatoren mangler tall for fylket, slik at den vises hele landet i stedet.
-export const fylkesmerknad = (indikator, fylke) =>
-    indikator.serier[fylke.kode] ? "" : `Ingen tall for ${fylke.navn}, viser hele landet`

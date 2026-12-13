@@ -2,7 +2,7 @@
     import { onMount } from "svelte"
     import Hovedmeny from "../components/Hovedmeny.svelte"
     import Indikator from "../components/Indikator.svelte"
-    import { hentHelsedata, formaterDato, fylkesmerknad } from "../utils/helsedata.js"
+    import { hentHelsedata, formaterDato } from "../utils/helsedata.js"
 
     const hjelpetelefoner = [
         { nummer: "113", tekst: "Medisinsk nødhjelp" },
@@ -32,12 +32,12 @@
 
     $: fylke = data?.fylker.find(f => f.kode === valgtFylke)
     // Indikatorer for alle aldre (som selvmord) vises uansett valg.
-    $: indikatorer = data?.indikatorer.filter(i =>
+    $: iAldersgruppe = data?.indikatorer.filter(i =>
         valgtAldersgruppe === "alle" || i.aldersgruppe === valgtAldersgruppe || i.aldersgruppe === "alle") ?? []
-    // Listen viser bare grafene som har tall for valgt fylke. De andre vises likevel under, med merknad.
-    $: iListen = indikatorer.filter(i => !fylkesmerknad(i, fylke))
-    $: antallApne = iListen.filter(i => !skjult.has(i.id)).length
-    $: utenfor = indikatorer.length - iListen.length
+    // Bare indikatorer med tall for valgt fylke vises, både i listen og som grafer.
+    $: indikatorer = iAldersgruppe.filter(i => i.serier[valgtFylke])
+    $: antallApne = indikatorer.filter(i => !skjult.has(i.id)).length
+    $: utenfor = iAldersgruppe.length - indikatorer.length
 
     const vis = (id, apen) => {
         if (apen) skjult.delete(id)
@@ -92,13 +92,13 @@
         <p class="hentet">Tallene ble hentet fra kildene {formaterDato(data.hentet)}, og hentes på nytt hver måned.</p>
 
         <fieldset class="utvalg">
-            <legend>Velg statistikk ({antallApne} av {iListen.length} vises)</legend>
+            <legend>Velg statistikk ({antallApne} av {indikatorer.length} vises)</legend>
             <div class="knapper">
                 <button type="button" on:click={() => visAlle(true)}>Vis alle</button>
                 <button type="button" on:click={() => visAlle(false)}>Skjul alle</button>
             </div>
             <ul>
-                {#each iListen as { id, tittel } (id)}
+                {#each indikatorer as { id, tittel } (id)}
                     <li>
                         <label>
                             <input type="checkbox" checked={!skjult.has(id)} on:change={(e) => vis(id, e.currentTarget.checked)} />
@@ -109,8 +109,8 @@
             </ul>
             {#if utenfor}
                 <p class="utenfor">
-                    {utenfor === 1 ? "Én graf" : `${utenfor} grafer`} har ikke tall for {fylke.navn} og står ikke i listen.
-                    De vises likevel under, med tall for hele landet og merknaden «Ingen tall for {fylke.navn}».
+                    {utenfor === 1 ? "Én graf" : `${utenfor} grafer`} i denne aldersgruppen har ikke tall for {fylke.navn}
+                    og vises ikke. Velg «Hele landet» for å se alle.
                 </p>
             {/if}
         </fieldset>
