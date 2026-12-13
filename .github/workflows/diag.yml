@@ -7,32 +7,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Dimensjoner
+      - name: Beskrivelser
         shell: python
         run: |
           import json, urllib.request
-          def kort(x):
-              if isinstance(x, list):
-                  return [kort(v) for v in x[:25]] + (["...%d til" % (len(x) - 25)] if len(x) > 25 else [])
-              if isinstance(x, dict):
-                  return {k: kort(v) for k, v in x.items()}
-              return x
-          def hent(url):
-              try:
-                  with urllib.request.urlopen(url, timeout=20) as s:
-                      print(url); print(json.dumps(kort([d for d in json.load(s)["dimensions"] if d["code"] != "GEO"]), ensure_ascii=False)[:5000]); print()
-              except Exception as e:
-                  print(url, "FEIL", e)
-          for t in (349, 354):
-              hent(f"https://statistikk-data.fhi.no/api/open/v1/nokkel/Table/{t}/dimension")
-          for t in ("04432",):
-              u = f"https://data.ssb.no/api/pxwebapi/v2/tables/{t}/metadata?lang=no"
+          for t in (397, 378, 370, 699, 349, 354):
+              u = f"https://statistikk-data.fhi.no/api/open/v1/nokkel/Table/{t}/metadata"
               try:
                   with urllib.request.urlopen(u, timeout=20) as s:
-                      m = json.load(s)
-                  print(u, m.get("label"))
-                  for d in m["id"]:
-                      print(" ", d, json.dumps(m["dimension"][d]["category"].get("label"), ensure_ascii=False)[:6000])
-                  print()
+                      print("TABELL", t, json.dumps(json.load(s), ensure_ascii=False)[:4000])
               except Exception as e:
-                  print(u, "FEIL", e)
+                  print("TABELL", t, "FEIL", e)
