@@ -6,3 +6,4 @@
 /.netlify/
 /playwright-report/
 /test-results/
+/coverage/

@@ -52,6 +52,7 @@ Bruker du VS Code, kan du åpne prosjektet i samme container med «Reopen in Con
 | Hva | Hvor | Kommando |
 |---|---|---|
 | Enhetstester og API-tester (`test/`). API-testene kaller funksjonene direkte med PGlite og Blobs i minnet, også feilkoder og tilgangskontroll | CI og lokalt | `npm test`, `npm run test:dekning` (minst 85 % linjer) |
+| Komponenttester i jsdom (`test/komponenter/`, Vitest): historiekortet, historieskjemaet og ruteren | CI og lokalt | `npm run test:komponenter`, `npm run test:komponenter:dekning` (minst 90 % linjer i de testede komponentene) |
 | Lint (ESLint) og typesjekk (tsc, svelte-check) | CI og lokalt | `npm run lint`, `npm run check` |
 | Migrasjonene stemmer med `db/schema.ts` | CI og lokalt | `npm run check:migrasjoner` |
 | Sårbarhetssjekk, produksjonsbygg og actionlint | CI | `npm audit`, `npm run build` |
@@ -84,7 +85,7 @@ src/
   pages/        Velkommen, Historier, Flokken (fagfolk), SidenFinnesIkke
   components/   Hovedmeny, historie- og medlemskomponenter, HistorieSkjema
   utils/        ruter, API-kall og håndtering av slettenøkler
-test/           enhetstester (node --test)
+test/           enhets- og API-tester (node --test), komponenter/ med Vitest-tester
 netlify/
   functions/    API (stories, flokkmedlemmer, pictures)
   database/     SQL-migrasjoner
