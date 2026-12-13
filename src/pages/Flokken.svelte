@@ -1,9 +1,8 @@
 <script>
     import { onMount } from "svelte"
-    import Hovedmeny from "../components/Hovedmeny.svelte"
     import FlokkMedlemmer from "../components/FlokkMedlemmer.svelte"
     import { hentFlokkMedlemmer, sokIFlokk } from "../utils/flokk-handtering.js"
-    import { rute, settSokIUrl } from "../utils/router.js"
+    import { rute } from "../utils/router.js"
 
     $: sokeord = $rute.sok
 
@@ -17,20 +16,6 @@
 
     $: valgtFlokk = sokIFlokk(flokkMedlemmer, sokeord)
 </script>
-
-<nav aria-label="Hovedmeny">
-    <ul>
-        <Hovedmeny />
-        <li>
-            <input
-                value={sokeord}
-                on:input={event => settSokIUrl(event.currentTarget.value)}
-                placeholder="Søk i fagfolk"
-                aria-label="Søk blant fagfolk"
-            >
-        </li>
-    </ul>
-</nav>
 
 <section id="hovedinnhold" tabindex="-1">
     <h1 class="sr-only">Fagfolk</h1>

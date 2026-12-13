@@ -64,7 +64,7 @@ button:focus {
 	border-color: #666;
 }
 
-nav, ul {
+header, nav, ul {
 	display: flex;
 	flex-direction: row;
 	flex-wrap: wrap;
@@ -79,7 +79,7 @@ ul {
 	margin: clamp(3rem, 1rem + 5vw, 8rem) 0;
 }
 
-li {
+li, search {
 	padding: 0 clamp(1.2rem, 0.4rem + 1.8vw, 3rem);
 	text-align: center;
 }
@@ -127,7 +127,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 	border: 0;
 }
 
-nav input {
+header input {
 	border: none;
 	outline: none;
 	margin: 0;
@@ -160,7 +160,7 @@ nav input {
 }
 
 @media (max-width: 640px) {
-	nav, ul {
+	header, nav, ul {
 		flex-direction: column;
 	}
 }

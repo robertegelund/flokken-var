@@ -11,7 +11,9 @@ test("hovedflyt: del historie med bilde, finn den, søk etter den og slett den",
     await page.getByRole("button", { name: "Del din historie" }).click()
     await expect(page.getByText("Historien din er delt")).toBeVisible()
 
-    await page.getByRole("link", { name: "Historiene" }).hover()
+    // Fokus holder undermenyen åpen (focus-within) mens musen flyttes til undersiden.
+    // Hover alene var ustabilt i CI. Hover testes for seg i navigasjon.spec.js.
+    await page.getByRole("link", { name: "Historiene" }).focus()
     await page.getByRole("link", { name: "Flokkhistorier" }).click()
     await expect(page).toHaveURL(/\/historier$/)
     const kort = page.locator("article").filter({ hasText: tittel })

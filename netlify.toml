@@ -1,7 +1,29 @@
+# Kjente sider svarer 200, alt annet 404 (forsiden er index.html selv). Stiene må stemme med
+# src/sider.js, det sjekkes i test/komponenter/sider.test.js.
+[[redirects]]
+  from = "/historier"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/historier/del-din-historie"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/fagfolk"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tall"
+  to = "/index.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
-  status = 200
+  status = 404
 
 [dev]
   command = "npm run dev"

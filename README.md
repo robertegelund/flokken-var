@@ -4,13 +4,14 @@ Flokken vår er en webapp der folk kan lese og dele historier om livet og psykis
 
 Live: <https://flokken-var.netlify.app/>
 
-> Prototype. Historiene og personene er fiktive.
+> **Testversjon under arbeid.** Alle historier og fagfolk i appen er fiktive.
 
 ## Funksjoner
 
-- **Historier** (`/historier`): les andres historier, publiser din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB), og søk i listen.
+- **Historiene** (`/historier`): les andres historier og søk i listen. Under `/historier/del-din-historie` publiserer du din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB).
 - **Fagfolk** (`/fagfolk`): oversikt over fagfolk fra databasen, med fritekstsøk.
-- **Tall om psykisk helse** (`/tall`): 22 indikatorer fra FHI og SSB, ti for voksne, elleve for barn og unge og selvmord for alle aldre (blant annet ensomhet, psykiske plager, depressive symptomer, tilfredshet, søvn, mobbing, trivsel på skolen og bruk av fastlege, legevakt og spesialisthelsetjeneste), med fylkesvelger der kildene har fylkestall og nedtrekksliste for aldersgruppe. Hver graf har tekstoppsummering, datatabell, kilde og lisens. Siden viser hjelpetelefoner.
+- **Tall om psykisk helse** (`/tall`): 22 indikatorer fra FHI og SSB, ti for voksne, elleve for barn og unge og selvmord for alle aldre (blant annet ensomhet, psykiske plager, depressive symptomer, tilfredshet, søvn, mobbing, trivsel på skolen og bruk av fastlege, legevakt og spesialisthelsetjeneste), med fylkesvelger og nedtrekksliste for aldersgruppe. Velges et fylke, vises bare grafene som har tall for det fylket. Grafene er lukket til brukeren velger overskriften (eller «Åpne alle»), og det som er åpnet, forblir åpent når fylke eller aldersgruppe endres. Hver graf har tekstoppsummering, datatabell, kilde og lisens (FHI: NLOD 2.0, SSB: CC BY 4.0). Siden viser hjelpetelefoner.
+- **Hovedmeny**: Forside, Historiene, Fagfolk og Tall. Undersider ligger under sitt hovedpunkt (feltet `undersider` i `src/sider.js`) og felles ut ved hover og tastaturfokus. Escape skjuler undermenyen.
 - **Slette egen historie**: når du publiserer, lager serveren en hemmelig slettenøkkel som lagres i nettleserens `localStorage`. Du kan derfor bare slette historien fra samme nettleser. Det finnes ingen innlogging.
 - **Tilgjengelighet**: hopp-til-innhold-lenke, fokus flyttes til innholdet ved sidebytte, og sidetittelen leses opp av skjermleser.
 
@@ -64,7 +65,7 @@ Bruker du VS Code, kan du åpne prosjektet i samme container med «Reopen in Con
 | CodeQL (sikkerhetsanalyse) | GitHub (standardoppsett i repoinnstillingene) | |
 | Visuell og manuell UU-vurdering (kontrast i bilder, skjermleser, forståelig tekst) | Lokalt eller i Deploy Preview | |
 
-GitHub Actions kjører ved hver push til alle grener, så en gren er testet før det lages en PR. Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
+GitHub Actions kjører CI på pull requests mot master før merge, og kan startes for hånd på en gren under Actions (Run workflow). Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
 
 ### Uten Docker
 
@@ -100,4 +101,4 @@ public/         index.html og global.css
 - Det finnes ingen brukerkontoer. Eierskap til en historie avgjøres bare av slettenøkkelen i nettleseren.
 - Hvis bildet lastes opp, men lagringen av historien feiler, blir bildet liggende igjen i Netlify Blobs.
 - Lokalt (`netlify dev`, CLI 27.29.0) blir 403- og 404-svar fra API-et ikke riktige: CLI-en prøver da stier som `/api/stories/5.html` og kaller funksjonen på nytt. I produksjon og Deploy Previews virker feilkodene som de skal.
-- Røyktesten, UU-testene og E2E-testene for `/tall` henter ekte tall fra FHI og SSB. Er kildene nede, feiler de testene uten at koden er feil. Tabellnumre og dimensjoner står i `netlify/functions/helsedata.mts`, og røyktesten fanger opp om kildene endrer dem.
+- UU- og E2E-testene for `/tall` bruker faste testtall (`test/fixtures/helsedata.json`). Ekte tall fra FHI og SSB sjekkes bare av workflowen «Ekte helsetall» (`.github/workflows/helsedata.yml`) den 1. hver måned, eller når den startes for hånd. Endrer kildene en tabell mellom to slike kjøringer, viser siden de sist lagrede tallene til feilen er rettet. Tabellnumre og dimensjoner står i `netlify/functions/helsedata.mts`.
