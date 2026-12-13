@@ -1,5 +1,4 @@
 <script>
-    import { slide } from "svelte/transition"
     import { rute, lenkeKlikk } from "../utils/router.js"
 
     // Hele menystrukturen. Nye undersider legges i `undersider` til sitt hovedpunkt.
@@ -19,66 +18,48 @@
 
     $: gjeldendeSide = "/" + ($rute.path.split("/").filter(Boolean)[0] ?? "")
 
-    // Kort utfelling, slått av for dem som har valgt redusert bevegelse.
-    const utfelling = { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180 }
+    // Undermenyen vises ved hover og fokus (CSS). Escape skjuler den til musen
+    // eller fokuset forlater den (WCAG 1.4.13 Innhold ved hover eller fokus).
+    let skjult = false
 
-    // Stien til hovedpunktet med åpen undermeny, eller null.
-    let apen = null
-
-    // Lukk når et klikk eller fokus havner utenfor undermenyen (WAI-ARIA disclosure-mønsteret).
-    const lukkUtenfor = (event) => {
-        if (apen && !event.target.closest?.(".undermeny")) apen = null
+    const skjulMedEscape = (event) => {
+        if (event.key !== "Escape") return
+        skjult = true
+        // Fokus i en skjult underside ville vært usynlig, så flytt det til hovedpunktet.
+        event.target.closest?.(".undermeny")?.querySelector("a").focus()
     }
 
-    const lukkMedEscape = (event) => {
-        if (event.key !== "Escape" || !apen) return
-        event.target.closest?.(".undermeny")?.querySelector("button").focus()
-        apen = null
-    }
-
-    const velgSide = (sti) => (event) => {
-        apen = null
-        lenkeKlikk(sti)(event)
+    const visIgjenUtenfor = (event) => {
+        if (skjult && !event.target.closest?.(".undermeny")) skjult = false
     }
 </script>
 
-<svelte:window on:click={lukkUtenfor} on:focusin={lukkUtenfor} on:keydown={lukkMedEscape} />
+<svelte:window on:keydown={skjulMedEscape} on:mouseover={visIgjenUtenfor} on:focusin={visIgjenUtenfor} />
 
 {#each hovedmenyValg as menyvalg (menyvalg.sti)}
-    <li class:undermeny={menyvalg.undersider}>
+    <li class:undermeny={menyvalg.undersider} class:skjult>
         <!-- "page" på selve siden, "true" når en av undersidene vises. -->
         <a
             href={menyvalg.sti}
             aria-current={$rute.path === menyvalg.sti ? "page" : gjeldendeSide === menyvalg.sti ? "true" : undefined}
-            on:click={velgSide(menyvalg.sti)}
+            on:click={lenkeKlikk(menyvalg.sti)}
         >
             {menyvalg.tittel}
         </a>
         {#if menyvalg.undersider}
-            <button
-                type="button"
-                class="vis-undersider"
-                aria-expanded={apen === menyvalg.sti}
-                aria-label="Undersider for {menyvalg.tittel}"
-                on:click={() => apen = apen === menyvalg.sti ? null : menyvalg.sti}
-            >
-                <span aria-hidden="true">▾</span>
-            </button>
-            {#if apen === menyvalg.sti}
-                <ul transition:slide={utfelling}>
-                    {#each menyvalg.undersider as underside (underside.sti)}
-                        <li>
-                            <a
-                                href={underside.sti}
-                                aria-current={$rute.path === underside.sti ? "page" : undefined}
-                                on:click={velgSide(underside.sti)}
-                            >
-                                {underside.tittel}
-                            </a>
-                        </li>
-                    {/each}
-                </ul>
-            {/if}
+            <ul>
+                {#each menyvalg.undersider as underside (underside.sti)}
+                    <li>
+                        <a
+                            href={underside.sti}
+                            aria-current={$rute.path === underside.sti ? "page" : undefined}
+                            on:click={lenkeKlikk(underside.sti)}
+                        >
+                            {underside.tittel}
+                        </a>
+                    </li>
+                {/each}
+            </ul>
         {/if}
     </li>
 {/each}
@@ -93,57 +74,60 @@
         border-bottom-color: black;
     }
 
-    .vis-undersider {
-        min-width: 4.4rem;
-        min-height: 4.4rem;
-        vertical-align: middle;
-    }
-
-    /* Ingen understrek på pilknappen; fokus vises med omrisset fra global.css. */
-    .vis-undersider:focus, .vis-undersider:hover {
-        border-bottom-color: transparent;
-    }
-
-    .vis-undersider span {
-        display: inline-block;
-        transition: transform 0.15s ease;
-    }
-
-    .vis-undersider[aria-expanded="true"] span {
-        transform: rotate(180deg);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .vis-undersider span {
-            transition: none;
-        }
-    }
-
+    /* Skjult, men lenkene kan fortsatt nås med Tab og skjermleser. */
     .undermeny ul {
         position: absolute;
         top: 100%;
-        /* Midtstilt under lenketeksten: flytt halve pilknappens bredde mot venstre. */
-        left: calc(50% - 2.2rem);
-        transform: translateX(-50%);
+        left: 50%;
         z-index: 200;
         flex-direction: column;
-        margin: 0.5rem 0 0;
+        row-gap: 0.4rem;
+        margin: 0;
         padding: 1rem 0;
         background: #fff;
-        border: 0.1rem solid #666;
-        font-size: 0.8em;
+        font-size: 0.6em;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -0.8rem);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .undermeny:hover ul, .undermeny:focus-within ul {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate(-50%, 0);
+    }
+
+    .undermeny.skjult ul {
+        opacity: 0;
+        pointer-events: none;
     }
 
     .undermeny li {
-        padding: 0.4rem 1.5rem;
+        padding: 0.3rem 1.5rem;
     }
 
-    @media (max-width: 640px) {
-        .undermeny ul {
+    /* Mobil og berøringsskjerm har ikke hover: vis undersidene fast under hovedpunktet. */
+    @media (max-width: 640px), (hover: none) {
+        .undermeny ul, .undermeny.skjult ul, .undermeny:hover ul, .undermeny:focus-within ul {
             position: static;
-            transform: translateX(-2.2rem);
-            border: none;
-            padding: 0.5rem 0 0;
+            opacity: 1;
+            pointer-events: auto;
+            transform: none;
+            padding: 0.6rem 0 0;
+        }
+    }
+
+    /* Nettbrett: hold hovedpunktene på linje selv om Historiene blir høyere. */
+    @media (min-width: 641px) and (hover: none) {
+        :global(nav > ul) {
+            align-items: flex-start;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .undermeny ul {
+            transition: none;
         }
     }
 </style>

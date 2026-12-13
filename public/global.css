@@ -85,6 +85,8 @@ li {
 }
 
 nav li button, nav li a {
+	/* inline-block: understreken ligger innenfor punktet og dekkes ikke av undermenyer. */
+	display: inline-block;
 	border: none;
 	border-bottom: dotted 0.2rem transparent;
 	background: transparent;

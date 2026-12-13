@@ -36,29 +36,35 @@ test("direkte lenke til en underside virker (SPA-omdirigering)", async ({ page }
 
 test("undersider ligger under hovedpunktet sitt i menyen", async ({ page }) => {
     await page.goto("/tall")
-    const knapp = page.getByRole("button", { name: "Undersider for Historiene" })
+    const historiene = page.getByRole("link", { name: "Historiene" })
     const delLenke = page.getByRole("link", { name: "Del din historie" })
-    await expect(knapp).toHaveAttribute("aria-expanded", "false")
+    const undermeny = page.locator(".undermeny > ul")
+    await expect(undermeny).toHaveCSS("opacity", "0")
 
-    // Tastatur: åpne med Enter, lukk med Escape og få fokus tilbake.
-    await knapp.focus()
-    await page.keyboard.press("Enter")
-    await expect(knapp).toHaveAttribute("aria-expanded", "true")
+    // Mus: vises ved hover og kan klikkes.
+    await historiene.hover()
+    await expect(undermeny).toHaveCSS("opacity", "1")
+
+    // Tastatur: Tab går inn i undermenyen, Escape skjuler den og fokus går til hovedpunktet.
+    await page.mouse.move(0, 0)
+    await historiene.focus()
+    await page.keyboard.press("Tab")
+    await expect(page.getByRole("link", { name: "Flokkhistorier" })).toBeFocused()
+    await expect(undermeny).toHaveCSS("opacity", "1")
     await page.keyboard.press("Escape")
-    await expect(delLenke).toBeHidden()
-    await expect(knapp).toBeFocused()
+    await expect(historiene).toBeFocused()
+    await expect(undermeny).toHaveCSS("opacity", "0")
 
-    // Lukkes når fokus eller klikk havner utenfor.
-    await page.keyboard.press("Enter")
-    await page.getByRole("link", { name: "Fagfolk", exact: true }).focus()
-    await expect(delLenke).toBeHidden()
-    await knapp.click()
-    await page.locator("body").click({ position: { x: 5, y: 600 } })
-    await expect(delLenke).toBeHidden()
-
-    await knapp.click()
+    await historiene.hover()
+    await page.mouse.move(0, 0)
+    await historiene.hover()
     await delLenke.click()
     await expect(page).toHaveURL(/\/historier\/del-din-historie$/)
-    await expect(delLenke).toBeHidden()
-    await expect(page.getByRole("link", { name: "Historiene" })).toHaveAttribute("aria-current", "true")
+    await expect(historiene).toHaveAttribute("aria-current", "true")
+})
+
+test("undersidene vises fast på mobil", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await page.goto("/tall")
+    await expect(page.locator(".undermeny > ul")).toHaveCSS("opacity", "1")
 })
