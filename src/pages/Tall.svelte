@@ -37,15 +37,6 @@
         befolkningen, ikke om hvordan det går med den enkelte.
     </p>
 
-    <aside class="hjelp" aria-labelledby="hjelp-tittel">
-        <h2 id="hjelp-tittel">Trenger du noen å snakke med?</h2>
-        <ul>
-            {#each hjelpetelefoner as { nummer, tekst } (nummer)}
-                <li><a href="tel:{nummer.replaceAll(' ', '')}">{nummer}</a> {tekst}</li>
-            {/each}
-        </ul>
-    </aside>
-
     <div aria-live="polite">
         {#if laster}
             <p>Henter tall …</p>
@@ -69,6 +60,15 @@
             <Indikator {indikator} {fylke} />
         {/each}
     {/if}
+
+    <aside class="hjelp" aria-labelledby="hjelp-tittel">
+        <h2 id="hjelp-tittel">Trenger du noen å snakke med?</h2>
+        <ul>
+            {#each hjelpetelefoner as { nummer, tekst } (nummer)}
+                <li><a href="tel:{nummer.replaceAll(' ', '')}">{nummer}</a> {tekst}</li>
+            {/each}
+        </ul>
+    </aside>
 </section>
 
 <style>
@@ -97,7 +97,7 @@
         border: 1px solid #d9d9d9;
         border-left: 0.6rem solid #1b64be;
         padding: 1.5rem 2rem;
-        margin: 2rem 0 4rem;
+        margin: 2rem 0;
     }
 
     .hjelp h2 {
