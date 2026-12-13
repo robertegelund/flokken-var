@@ -27,8 +27,13 @@ const falskFetch = async (url, init = {}) => {
         const dims = Object.fromEntries(dimensions.map(d => [d.code, d.code === "AAR" ? ["2012_2012", "2013_2013"] : d.values]))
         return Response.json(datasett(dims, verdi))
     }
-    if (url.startsWith("https://data.ssb.no/api/pxwebapi/v2/tables/13762/data?")) {
-        return Response.json(datasett({ Tilfredshet: ["01"], Kjonn: ["0", "2", "1"], Alder: ["18+"], ContentsCode: ["Gjsn"], Tid: ["2020", "2021"] }, verdi))
+    if (url.startsWith("https://data.ssb.no/api/pxwebapi/v2/tables/")) {
+        const dims = {}
+        for (const [navn, koder] of new URL(url).searchParams) {
+            const dim = navn.match(/^valueCodes\[(.+)\]$/)?.[1]
+            if (dim) dims[dim] = koder === "*" ? ["2020", "2021"] : koder.split(",")
+        }
+        return Response.json(datasett(dims, verdi))
     }
     return new Response("Ukjent adresse", { status: 404 })
 }
@@ -54,32 +59,50 @@ test("GET henter alle indikatorene fra kildene og lagrer dem", async () => {
     assert.match(svar.headers.get("netlify-cdn-cache-control"), /s-maxage=86400/)
     const data = await svar.json()
     assert.equal(data.fylker.length, 16)
-    assert.deepEqual(data.indikatorer.map(i => i.id),
-        ["depressive-symptomer", "ensomhet", "livskvalitet-ungdom", "tilfredshet-voksne", "selvmord", "psykisk-helsevern"])
+    const indikator = Object.fromEntries(data.indikatorer.map(i => [i.id, i]))
+    assert.deepEqual(Object.keys(indikator), [
+        "tilfredshet-voksne", "tilfredshet-psykisk-helse", "ensomhet-voksne", "negative-folelser",
+        "psykiske-plager-voksne", "depressive-symptomer-voksne", "primaerhelse-voksne", "spesialist-voksne",
+        "psykisk-helsevern-voksne", "selvmord-voksne",
+        "depressive-symptomer", "ensomhet", "sovnproblemer", "livskvalitet-ungdom", "fornoyd-med-helsa",
+        "fortrolig-venn", "mobbing", "trivsel-skole", "primaerhelse-barn", "spesialist-barn", "psykisk-helsevern-barn",
+        "selvmord"])
+    assert.deepEqual(data.indikatorer.map(i => i.aldersgruppe),
+        [...Array(10).fill("voksne"), ...Array(11).fill("barn"), "alle"])
 
-    const depresjon = data.indikatorer[0]
+    const depresjon = indikator["depressive-symptomer"]
     assert.deepEqual(depresjon.perioder, ["2012", "2013"])
     assert.deepEqual(Object.keys(depresjon.serier).length, 16)
-    assert.deepEqual(depresjon.serier["0"].map(s => s.navn), ["Alle", "Jenter", "Gutter"])
+    assert.deepEqual(depresjon.serier["0"].map(s => s.navn), ["Alle", "Gutter", "Jenter"])
     assert.equal(depresjon.lisens.navn, "NLOD 2.0")
 
-    assert.deepEqual(data.indikatorer[3].serier["0"].map(s => s.navn), ["Alle", "Kvinner", "Menn"])
-    assert.deepEqual(data.indikatorer[5].serier["0"].map(s => s.navn), ["Voksne", "Barn og unge"])
-    assert.equal(data.indikatorer[5].serier["03"], undefined)
+    assert.deepEqual(indikator["tilfredshet-voksne"].serier["0"].map(s => s.navn), ["Alle", "Menn", "Kvinner"])
+    assert.deepEqual(indikator["primaerhelse-voksne"].serier["03"].map(s => s.navn), ["25–44 år", "45–74 år"])
+    assert.deepEqual(indikator["mobbing"].serier["0"].map(s => s.navn), ["7. trinn", "10. trinn"])
+    assert.deepEqual(indikator["psykisk-helsevern-voksne"].serier["0"].map(s => s.navn), ["Pasienter"])
+    assert.equal(indikator["psykisk-helsevern-voksne"].serier["03"], undefined)
+    assert.ok(kalte.some(k => k.url.endsWith("/npr/Table/464/data")))
 
-    assert.equal((await lager.get("siste", { type: "json" })).hentet, data.hentet)
+    // SSB-tabellen for ensomhet har fylker, de andre SSB-tabellene bare hele landet.
+    assert.equal(Object.keys(indikator["ensomhet-voksne"].serier).length, 16)
+    assert.deepEqual(Object.keys(indikator["negative-folelser"].serier), ["0"])
+
+    assert.equal((await lager.get("siste-v3", { type: "json" })).hentet, data.hentet)
 })
 
 test("sikkerhet: funksjonen kaller bare FHI og SSB, med faste spørringer", async () => {
-    await lager.delete("siste")
+    await lager.delete("siste-v3")
     await hent()
-    assert.equal(kalte.length, 7)
+    assert.equal(kalte.length, 22)
     for (const { url } of kalte) {
         assert.ok(url.startsWith("https://statistikk-data.fhi.no/") || url.startsWith("https://data.ssb.no/"), url)
     }
     const depresjon = JSON.parse(kalte.find(k => k.url.endsWith("/nokkel/Table/339/data")).init.body)
     assert.deepEqual(depresjon.dimensions.find(d => d.code === "DEPRESJON"), { code: "DEPRESJON", filter: "item", values: ["Ja"] })
     assert.equal(depresjon.response.format, "json-stat2")
+    const ensomhet = new URL(kalte.find(k => k.url.includes("/tables/14621/data?")).url).searchParams
+    assert.equal(ensomhet.get("valueCodes[ContentsCode]"), "Ensomhet01")
+    assert.equal(ensomhet.get("valueCodes[Tid]"), "*")
 })
 
 test("tall som er yngre enn 30 dager, serveres uten nye kall til kildene", async () => {
@@ -90,16 +113,16 @@ test("tall som er yngre enn 30 dager, serveres uten nye kall til kildene", async
 })
 
 test("tall eldre enn 30 dager hentes på nytt", async () => {
-    const gamle = await lager.get("siste", { type: "json" })
-    await lager.setJSON("siste", { ...gamle, hentet: "2020-01-01T00:00:00.000Z" })
+    const gamle = await lager.get("siste-v3", { type: "json" })
+    await lager.setJSON("siste-v3", { ...gamle, hentet: "2020-01-01T00:00:00.000Z" })
     const data = await (await hent()).json()
     assert.notEqual(data.hentet, "2020-01-01T00:00:00.000Z")
     assert.ok(kalte.length > 0)
 })
 
 test("feiler kildene, brukes de gamle tallene videre", async (t) => {
-    const gamle = await lager.get("siste", { type: "json" })
-    await lager.setJSON("siste", { ...gamle, hentet: "2020-01-01T00:00:00.000Z" })
+    const gamle = await lager.get("siste-v3", { type: "json" })
+    await lager.setJSON("siste-v3", { ...gamle, hentet: "2020-01-01T00:00:00.000Z" })
     t.mock.method(globalThis, "fetch", async () => new Response("Feil", { status: 500 }))
     const svar = await hent()
     assert.equal(svar.status, 200)
@@ -107,11 +130,11 @@ test("feiler kildene, brukes de gamle tallene videre", async (t) => {
 })
 
 test("en kilde uten tall lagres ikke", async () => {
-    await lager.setJSON("siste", { hentet: "2020-01-01T00:00:00.000Z", indikatorer: [] })
+    await lager.setJSON("siste-v3", { hentet: "2020-01-01T00:00:00.000Z", indikatorer: [] })
     verdi = () => ".."
     const data = await (await hent()).json()
     assert.equal(data.hentet, "2020-01-01T00:00:00.000Z")
-    assert.equal((await lager.get("siste", { type: "json" })).hentet, "2020-01-01T00:00:00.000Z")
+    assert.equal((await lager.get("siste-v3", { type: "json" })).hentet, "2020-01-01T00:00:00.000Z")
 })
 
 test("andre metoder enn GET gir 405", async () => {
