@@ -1,5 +1,5 @@
 <script>
-    import { formaterTall, formaterAkse, oppsummer, lagDiagram } from "../utils/helsedata.js"
+    import { formaterTall, formaterAkse, oppsummer, lagDiagram, lagXAkse } from "../utils/helsedata.js"
 
     export let indikator
     export let fylke
@@ -11,13 +11,16 @@
     const hoyde = 240
     const venstre = 64
     const hoyre = 24
-    const topp = 12
-    const bunn = 32
+    const topp = 40
+    const bunn = 36
 
     $: harFylke = indikator.serier[fylke.kode] !== undefined
     $: serier = indikator.serier[fylke.kode] ?? indikator.serier["0"]
     $: sted = harFylke ? fylke.navn : "Hele landet"
     $: diagram = lagDiagram(indikator.perioder, serier, bredde - venstre - hoyre, hoyde - topp - bunn)
+    // To sett med årstall: tettere på brede skjermer, glissent der skriften er større (se CSS).
+    $: xAkse = lagXAkse(indikator.perioder, bredde - venstre - hoyre, 50)
+    $: xAkseSmal = lagXAkse(indikator.perioder, bredde - venstre - hoyre, 90)
 </script>
 
 <article class="indikator" aria-labelledby="{indikator.id}-tittel">
@@ -42,12 +45,20 @@
         <!-- Skjult for skjermlesere: oppsummeringen og tabellen under har de samme tallene. -->
         <svg class="diagram" viewBox="0 0 {bredde} {hoyde}" aria-hidden="true">
             <g transform="translate({venstre},{topp})">
+                <text x={-venstre} y="-18">{indikator.enhet}</text>
                 {#each diagram.ticks as tick (tick.verdi)}
                     <line x1="0" x2={bredde - venstre - hoyre} y1={tick.y} y2={tick.y} stroke="#d9d9d9" />
                     <text x="-8" y={tick.y} text-anchor="end" dominant-baseline="middle">{formaterAkse(tick.verdi)}</text>
                 {/each}
-                {#each diagram.xEtiketter as etikett, i (etikett.tekst)}
-                    <text x={etikett.x} y={hoyde - topp - bunn + 24} text-anchor={i === 0 ? "start" : i === diagram.xEtiketter.length - 1 ? "end" : "middle"}>{etikett.tekst}</text>
+                {#each diagram.xStreker as x (x)}
+                    <line x1={x} x2={x} y1={hoyde - topp - bunn} y2={hoyde - topp - bunn + 5} stroke="#767676" />
+                {/each}
+                {#each [{ akse: xAkse, klasse: "bred" }, { akse: xAkseSmal, klasse: "smal" }] as { akse, klasse } (klasse)}
+                    <g class={klasse}>
+                        {#each akse.etiketter as etikett, i (etikett.tekst)}
+                            <text x={etikett.x} y={hoyde - topp - bunn + 28} text-anchor={etikett.x === 0 ? "start" : i === akse.etiketter.length - 1 ? "end" : "middle"}>{etikett.tekst}</text>
+                        {/each}
+                    </g>
                 {/each}
                 {#each diagram.linjer as linje, i (i)}
                     <path d={linje.d} fill="none" stroke={farger[i]} stroke-width="2" stroke-dasharray={streker[i]} stroke-linejoin="round" stroke-linecap="round" />
@@ -58,6 +69,7 @@
             </g>
         </svg>
 
+        <p class="aksetittel" aria-hidden="true">{xAkse.tittel}</p>
         <figcaption>{sted}, {indikator.enhet}. {oppsummer(indikator.perioder, serier)}</figcaption>
     </figure>
 
@@ -136,14 +148,32 @@
     }
 
     /* Grafen skaleres ned på smale skjermer, så teksten i den gjøres større. */
+    .smal {
+        display: none;
+    }
+
     @media (max-width: 600px) {
         .diagram {
             font-size: 26px;
+        }
+
+        .bred {
+            display: none;
+        }
+
+        .smal {
+            display: inline;
         }
     }
 
     .kilde a {
         text-decoration: underline;
+    }
+
+    .aksetittel {
+        font-size: 1.5rem;
+        color: #595959;
+        text-align: center;
     }
 
     figcaption {

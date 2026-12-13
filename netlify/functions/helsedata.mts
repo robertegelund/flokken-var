@@ -10,6 +10,8 @@ const FHI = "https://statistikk-data.fhi.no/api/open/v1";
 const SSB = "https://data.ssb.no/api/pxwebapi/v2";
 const MAKS_ALDER_MS = 30 * 24 * 60 * 60 * 1000;
 const TIDSAVBRUDD_MS = 8000;
+// Ny nøkkel når formatet på svaret endres, så gamle lagrede tall ikke brukes.
+const LAGRINGSNOKKEL = "siste-v2";
 
 export const FYLKER = [
   ["0", "Hele landet"], ["03", "Oslo"], ["31", "Østfold"], ["32", "Akershus"], ["33", "Buskerud"],
@@ -106,6 +108,7 @@ const ssbTilfredshet = async () => {
 const INDIKATORER = [
   {
     id: "depressive-symptomer",
+    aldersgruppe: "barn",
     tittel: "Depressive symptomer blant ungdom",
     beskrivelse: "Andel elever på 8.–10. trinn som er plaget av depressive symptomer.",
     enhet: "prosent",
@@ -115,6 +118,7 @@ const INDIKATORER = [
   },
   {
     id: "ensomhet",
+    aldersgruppe: "barn",
     tittel: "Ensomhet blant ungdom",
     beskrivelse: "Andel elever på 8.–10. trinn som er ganske eller veldig mye plaget av ensomhet.",
     enhet: "prosent",
@@ -124,6 +128,7 @@ const INDIKATORER = [
   },
   {
     id: "livskvalitet-ungdom",
+    aldersgruppe: "barn",
     tittel: "Høy livskvalitet blant ungdom",
     beskrivelse: "Andel elever på 8.–10. trinn som svarer 8–10 på en skala fra 0 til 10 om hvor fornøyde de er med livet.",
     enhet: "prosent",
@@ -133,6 +138,7 @@ const INDIKATORER = [
   },
   {
     id: "tilfredshet-voksne",
+    aldersgruppe: "voksne",
     tittel: "Tilfredshet med livet blant voksne",
     beskrivelse: "Gjennomsnittlig svar på «Alt i alt, hvor fornøyd er du med livet ditt for tiden?» på en skala fra 0 til 10, personer 18 år og eldre.",
     enhet: "skår (0–10)",
@@ -143,6 +149,7 @@ const INDIKATORER = [
   },
   {
     id: "selvmord",
+    aldersgruppe: "alle",
     tittel: "Selvmord",
     beskrivelse: "Antall selvmord per 100 000 innbyggere per år, i femårsperioder.",
     enhet: "per 100 000",
@@ -151,16 +158,18 @@ const INDIKATORER = [
     forbehold: "Gjennomsnitt for femårsperioder, standardisert for alderssammensetning. Små fylker kan ha store tilfeldige svingninger.",
     hent: () => fhiFylker(344, { ALDER: ["0_120"], AARSAK: ["SELVMORD"] }, kjonn("Alle", "Kvinner", "Menn")),
   },
-  {
-    id: "psykisk-helsevern",
-    tittel: "Pasienter i psykisk helsevern",
+  ...[
+    { id: "psykisk-helsevern-voksne", aldersgruppe: "voksne", tittel: "Pasienter i psykisk helsevern for voksne", tabell: 518, tjeneste: "2" },
+    { id: "psykisk-helsevern-barn", aldersgruppe: "barn", tittel: "Pasienter i psykisk helsevern for barn og unge", tabell: 464, tjeneste: "3" },
+  ].map(({ tabell, tjeneste, ...indikator }) => ({
+    ...indikator,
     beskrivelse: "Antall pasienter i psykisk helsevern i spesialisthelsetjenesten per år.",
     enhet: "pasienter",
     kilde: "Norsk pasientregister, Folkehelseinstituttet",
     kildeUrl: "https://statistikk.fhi.no/", lisens: NLOD,
     forbehold: "Antall, ikke andel av befolkningen. Flere pasienter kan bety bedre tilgang like gjerne som mer sykdom. Finnes bare for hele landet.",
-    hent: async () => [...await npr(518, "2", "Voksne"), ...await npr(464, "3", "Barn og unge")],
-  },
+    hent: () => npr(tabell, tjeneste, "Pasienter"),
+  })),
 ];
 
 // "2012_2012" blir "2012", "2021_2025" blir "2021–2025".
@@ -204,12 +213,12 @@ export default async (req: Request) => {
   if (req.method !== "GET") return new Response("Method not allowed", { status: 405 });
 
   const store = getStore("helsedata");
-  const lagret = await store.get("siste", { type: "json" });
+  const lagret = await store.get(LAGRINGSNOKKEL, { type: "json" });
   if (lagret && Date.now() - Date.parse(lagret.hentet) < MAKS_ALDER_MS) return svar(lagret);
 
   try {
     const nye = await hentFraKildene();
-    await store.setJSON("siste", nye);
+    await store.setJSON(LAGRINGSNOKKEL, nye);
     return svar(nye);
   } catch (feil) {
     console.error("Kunne ikke hente helsedata:", feil);

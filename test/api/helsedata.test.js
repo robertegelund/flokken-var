@@ -55,7 +55,9 @@ test("GET henter alle indikatorene fra kildene og lagrer dem", async () => {
     const data = await svar.json()
     assert.equal(data.fylker.length, 16)
     assert.deepEqual(data.indikatorer.map(i => i.id),
-        ["depressive-symptomer", "ensomhet", "livskvalitet-ungdom", "tilfredshet-voksne", "selvmord", "psykisk-helsevern"])
+        ["depressive-symptomer", "ensomhet", "livskvalitet-ungdom", "tilfredshet-voksne", "selvmord",
+            "psykisk-helsevern-voksne", "psykisk-helsevern-barn"])
+    assert.deepEqual(data.indikatorer.map(i => i.aldersgruppe), ["barn", "barn", "barn", "voksne", "alle", "voksne", "barn"])
 
     const depresjon = data.indikatorer[0]
     assert.deepEqual(depresjon.perioder, ["2012", "2013"])
@@ -64,14 +66,15 @@ test("GET henter alle indikatorene fra kildene og lagrer dem", async () => {
     assert.equal(depresjon.lisens.navn, "NLOD 2.0")
 
     assert.deepEqual(data.indikatorer[3].serier["0"].map(s => s.navn), ["Alle", "Kvinner", "Menn"])
-    assert.deepEqual(data.indikatorer[5].serier["0"].map(s => s.navn), ["Voksne", "Barn og unge"])
+    assert.deepEqual(data.indikatorer[5].serier["0"].map(s => s.navn), ["Pasienter"])
     assert.equal(data.indikatorer[5].serier["03"], undefined)
+    assert.ok(kalte.some(k => k.url.endsWith("/npr/Table/464/data")))
 
-    assert.equal((await lager.get("siste", { type: "json" })).hentet, data.hentet)
+    assert.equal((await lager.get("siste-v2", { type: "json" })).hentet, data.hentet)
 })
 
 test("sikkerhet: funksjonen kaller bare FHI og SSB, med faste spørringer", async () => {
-    await lager.delete("siste")
+    await lager.delete("siste-v2")
     await hent()
     assert.equal(kalte.length, 7)
     for (const { url } of kalte) {
@@ -90,16 +93,16 @@ test("tall som er yngre enn 30 dager, serveres uten nye kall til kildene", async
 })
 
 test("tall eldre enn 30 dager hentes på nytt", async () => {
-    const gamle = await lager.get("siste", { type: "json" })
-    await lager.setJSON("siste", { ...gamle, hentet: "2020-01-01T00:00:00.000Z" })
+    const gamle = await lager.get("siste-v2", { type: "json" })
+    await lager.setJSON("siste-v2", { ...gamle, hentet: "2020-01-01T00:00:00.000Z" })
     const data = await (await hent()).json()
     assert.notEqual(data.hentet, "2020-01-01T00:00:00.000Z")
     assert.ok(kalte.length > 0)
 })
 
 test("feiler kildene, brukes de gamle tallene videre", async (t) => {
-    const gamle = await lager.get("siste", { type: "json" })
-    await lager.setJSON("siste", { ...gamle, hentet: "2020-01-01T00:00:00.000Z" })
+    const gamle = await lager.get("siste-v2", { type: "json" })
+    await lager.setJSON("siste-v2", { ...gamle, hentet: "2020-01-01T00:00:00.000Z" })
     t.mock.method(globalThis, "fetch", async () => new Response("Feil", { status: 500 }))
     const svar = await hent()
     assert.equal(svar.status, 200)
@@ -107,11 +110,11 @@ test("feiler kildene, brukes de gamle tallene videre", async (t) => {
 })
 
 test("en kilde uten tall lagres ikke", async () => {
-    await lager.setJSON("siste", { hentet: "2020-01-01T00:00:00.000Z", indikatorer: [] })
+    await lager.setJSON("siste-v2", { hentet: "2020-01-01T00:00:00.000Z", indikatorer: [] })
     verdi = () => ".."
     const data = await (await hent()).json()
     assert.equal(data.hentet, "2020-01-01T00:00:00.000Z")
-    assert.equal((await lager.get("siste", { type: "json" })).hentet, "2020-01-01T00:00:00.000Z")
+    assert.equal((await lager.get("siste-v2", { type: "json" })).hentet, "2020-01-01T00:00:00.000Z")
 })
 
 test("andre metoder enn GET gir 405", async () => {

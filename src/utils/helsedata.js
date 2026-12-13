@@ -55,7 +55,19 @@ export const lagDiagram = (perioder, serier, bredde, hoyde) => {
         })
         return { d, punkter }
     })
+    return { ticks: ticks.map(verdi => ({ verdi, y: y(verdi) })), linjer, xStreker: perioder.map((_, i) => x(i)) }
+}
+
+// Så mange etiketter på x-aksen som får plass, med jevn avstand bakover fra siste periode.
+// Perioder som "2021–2025" merkes med siste år, og aksetittelen forklarer det.
+export const lagXAkse = (perioder, bredde, etikettbredde) => {
     const siste = perioder.length - 1
-    const xEtiketter = [...new Set([0, Math.round(siste / 2), siste])].map(i => ({ tekst: perioder[i], x: x(i) }))
-    return { ticks: ticks.map(verdi => ({ verdi, y: y(verdi) })), linjer, xEtiketter }
+    const x = (i) => (siste === 0 ? bredde / 2 : (i / siste) * bredde)
+    const steg = Math.max(1, Math.ceil(siste / Math.floor(bredde / etikettbredde)))
+    const etiketter = []
+    for (let i = siste; i >= 0; i -= steg) etiketter.unshift({ tekst: perioder[i].split("–").pop(), x: x(i) })
+    const tittel = perioder[siste].includes("–")
+        ? `Femårsperioder, merket med siste år: ${etiketter.at(-1).tekst} betyr ${perioder[siste]}.`
+        : "År"
+    return { etiketter, tittel }
 }

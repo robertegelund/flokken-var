@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { hentHelsedata, formaterTall, formaterAkse, formaterDato, oppsummer, lagDiagram } from "../src/utils/helsedata.js"
+import { hentHelsedata, formaterTall, formaterAkse, formaterDato, oppsummer, lagDiagram, lagXAkse } from "../src/utils/helsedata.js"
 
 test("formaterTall bruker norsk desimalkomma og tankestrek for manglende tall", () => {
     assert.equal(formaterTall(14.25), "14,3")
@@ -30,20 +30,34 @@ test("oppsummer gir første og siste tall for hver serie", () => {
 })
 
 test("lagDiagram gir runde skalatrinn fra 0 og bryter linjen der tall mangler", () => {
-    const { ticks, linjer, xEtiketter } = lagDiagram(["a", "b", "c", "d"], [{ navn: "Alle", verdier: [10, null, 30, 37] }], 300, 200)
+    const { ticks, linjer, xStreker } = lagDiagram(["a", "b", "c", "d"], [{ navn: "Alle", verdier: [10, null, 30, 37] }], 300, 200)
     assert.deepEqual(ticks.map(t => t.verdi), [0, 10, 20, 30, 40])
     assert.equal(ticks[0].y, 200)
     assert.equal(ticks[4].y, 0)
     assert.equal(linjer[0].d, "M0.0,150.0M200.0,50.0L300.0,15.0")
     assert.equal(linjer[0].punkter.length, 3)
-    assert.deepEqual(xEtiketter.map(e => e.tekst), ["a", "c", "d"])
+    assert.deepEqual(xStreker, [0, 100, 200, 300])
+})
+
+test("lagXAkse viser så mange år som får plass, alltid med det siste", () => {
+    const aar = Array.from({ length: 14 }, (_, i) => String(2012 + i))
+    assert.deepEqual(lagXAkse(aar, 392, 80).etiketter.map(e => e.tekst), ["2013", "2017", "2021", "2025"])
+    assert.deepEqual(lagXAkse(aar, 392, 50).etiketter.map(e => e.tekst), ["2013", "2015", "2017", "2019", "2021", "2023", "2025"])
+    assert.equal(lagXAkse(aar, 392, 80).tittel, "År")
+})
+
+test("lagXAkse merker femårsperioder med siste år og forklarer det i aksetittelen", () => {
+    const perioder = Array.from({ length: 32 }, (_, i) => `${1990 + i}–${1994 + i}`)
+    const { etiketter, tittel } = lagXAkse(perioder, 392, 80)
+    assert.deepEqual(etiketter.map(e => e.tekst), ["2001", "2009", "2017", "2025"])
+    assert.equal(tittel, "Femårsperioder, merket med siste år: 2025 betyr 2021–2025.")
 })
 
 test("lagDiagram tåler én periode og bare nuller", () => {
-    const { ticks, linjer, xEtiketter } = lagDiagram(["2020"], [{ navn: "Alle", verdier: [0] }], 300, 200)
+    const { ticks, linjer } = lagDiagram(["2020"], [{ navn: "Alle", verdier: [0] }], 300, 200)
     assert.deepEqual(ticks.map(t => t.verdi), [0, 1, 2, 3, 4])
     assert.equal(linjer[0].d, "M150.0,200.0")
-    assert.deepEqual(xEtiketter.map(e => e.tekst), ["2020"])
+    assert.deepEqual(lagXAkse(["2020"], 300, 80).etiketter, [{ tekst: "2020", x: 150 }])
 })
 
 test("hentHelsedata gir data, eller null ved feil", async (t) => {

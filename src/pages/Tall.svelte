@@ -15,6 +15,13 @@
     let data = null
     let laster = true
     let valgtFylke = "0"
+    let valgtAldersgruppe = "alle"
+
+    const aldersgrupper = [
+        { kode: "alle", navn: "Alle aldersgrupper" },
+        { kode: "voksne", navn: "Voksne" },
+        { kode: "barn", navn: "Barn og unge" }
+    ]
 
     onMount(async () => {
         data = await hentHelsedata()
@@ -22,6 +29,9 @@
     })
 
     $: fylke = data?.fylker.find(f => f.kode === valgtFylke)
+    // Indikatorer for alle aldre (som selvmord) vises uansett valg.
+    $: indikatorer = data?.indikatorer.filter(i =>
+        valgtAldersgruppe === "alle" || i.aldersgruppe === valgtAldersgruppe || i.aldersgruppe === "alle") ?? []
 </script>
 
 <nav aria-label="Hovedmeny">
@@ -47,16 +57,26 @@
 
     {#if data}
         <div class="velger">
-            <label for="fylke">Vis tall for</label>
-            <select id="fylke" bind:value={valgtFylke}>
-                {#each data.fylker as { kode, navn } (kode)}
-                    <option value={kode}>{navn}</option>
-                {/each}
-            </select>
+            <div>
+                <label for="fylke">Vis tall for</label>
+                <select id="fylke" bind:value={valgtFylke}>
+                    {#each data.fylker as { kode, navn } (kode)}
+                        <option value={kode}>{navn}</option>
+                    {/each}
+                </select>
+            </div>
+            <div>
+                <label for="aldersgruppe">Aldersgruppe</label>
+                <select id="aldersgruppe" bind:value={valgtAldersgruppe}>
+                    {#each aldersgrupper as { kode, navn } (kode)}
+                        <option value={kode}>{navn}</option>
+                    {/each}
+                </select>
+            </div>
         </div>
         <p class="hentet">Tallene ble hentet fra kildene {formaterDato(data.hentet)}, og hentes på nytt hver måned.</p>
 
-        {#each data.indikatorer as indikator (indikator.id)}
+        {#each indikatorer as indikator (indikator.id)}
             <Indikator {indikator} {fylke} />
         {/each}
     {/if}
@@ -125,10 +145,11 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 1rem;
+        gap: 1rem 3rem;
     }
 
     select {
         padding: 0.5rem;
+        margin-left: 1rem;
     }
 </style>
