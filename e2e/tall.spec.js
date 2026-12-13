@@ -1,12 +1,14 @@
 import { test, expect } from "@playwright/test"
+import { brukTesttall } from "../test/fixtures/helsetall.js"
 
-// Bruker ekte tall fra FHI og SSB via /api/helsedata, så testene sjekker form, ikke verdier.
+// Faste testtall i stedet for ekte tall fra FHI og SSB, så testene sjekker form, ikke verdier.
+test.beforeEach(({ page }) => brukTesttall(page))
 test("tallsiden viser alle indikatorene med tabell, kilde og hjelpetelefoner", async ({ page }) => {
     await page.goto("/")
     await page.getByRole("link", { name: "Se tall om psykisk helse i Norge." }).click()
     await expect(page).toHaveTitle("Tall om psykisk helse – Flokken vår.")
     await expect(page.getByRole("link", { name: "116 123" })).toHaveAttribute("href", "tel:116123")
-    await expect(page.getByRole("article")).toHaveCount(22, { timeout: 30_000 })
+    await expect(page.getByRole("article")).toHaveCount(22)
 
     const depresjon = page.getByRole("article", { name: "Depressive symptomer blant ungdom" })
     await expect(depresjon.locator("figcaption")).toHaveText(/^Hele landet, prosent\. Alle: \d/)
@@ -30,7 +32,7 @@ test("fylkesvelgeren bytter tall, og grafer uten tall for fylket vises ikke", as
 
 test("aldersgruppe viser bare indikatorene for den gruppen, pluss de som gjelder alle aldre", async ({ page }) => {
     await page.goto("/tall")
-    await expect(page.getByRole("article")).toHaveCount(22, { timeout: 30_000 })
+    await expect(page.getByRole("article")).toHaveCount(22)
     await page.getByLabel("Aldersgruppe").selectOption({ label: "Voksne" })
     await expect(page.getByRole("article")).toHaveCount(11)
     await expect(page.getByRole("article", { name: "Selvmord blant voksne etter alder" })).toBeVisible()
@@ -43,7 +45,7 @@ test("aldersgruppe viser bare indikatorene for den gruppen, pluss de som gjelder
 
 test("listen over statistikk viser grafene i valgt aldersgruppe, og valget bevares når fylket endres", async ({ page }) => {
     await page.goto("/tall")
-    await expect(page.getByRole("article")).toHaveCount(22, { timeout: 30_000 })
+    await expect(page.getByRole("article")).toHaveCount(22)
     await page.getByLabel("Aldersgruppe").selectOption({ label: "Barn og unge" })
     const utvalg = page.getByRole("group", { name: /^Velg statistikk/ })
     await expect(utvalg.getByRole("checkbox")).toHaveCount(12)

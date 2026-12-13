@@ -1,17 +1,18 @@
 import { test, expect } from "@playwright/test"
 import { sjekkAxe, leggInnTestdata } from "./hjelpere.js"
+import { brukTesttall } from "../test/fixtures/helsetall.js"
 
 const sider = [
     { sti: "/", navn: "Forside" },
     { sti: "/historier", navn: "Historiene", venterPa: "UU-testhistorie" },
     { sti: "/historier/del-din-historie", navn: "Del din historie" },
     { sti: "/fagfolk", navn: "Fagfolk", venterPa: "Testa" },
-    // Henter ekte tall fra FHI og SSB første gang, derfor lengre ventetid under.
     { sti: "/tall", navn: "Tall om psykisk helse", venterPa: "Depressive symptomer blant ungdom" },
     { sti: "/finnes-ikke", navn: "Side ikke funnet" },
 ]
 
 test.beforeAll(async ({ request }) => leggInnTestdata(request))
+test.beforeEach(({ page }) => brukTesttall(page))
 
 for (const { sti, navn, venterPa } of sider) {
     test(`axe: ${navn} (${sti}) har ingen WCAG 2.1 AA-brudd`, async ({ page }) => {

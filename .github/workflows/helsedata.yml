@@ -1,0 +1,40 @@
+name: Ekte helsetall
+
+# Sjekker /api/helsedata mot ekte tall fra FHI og SSB én gang i måneden, like ofte som
+# serveren henter dem. Fanger opp endrede tabeller eller dimensjoner hos kildene.
+# Kan også startes for hånd, for eksempel etter endringer i helsedata.mts.
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  helsedata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Kaller funksjonen direkte, med Blobs i minnet (test/api/registrer.mjs) og ekte fetch.
+      - name: Hent tallene fra FHI og SSB
+        run: |
+          node --import ./test/api/registrer.mjs --input-type=module -e '
+            const { default: helsedata } = await import("./netlify/functions/helsedata.mts");
+            const svar = await helsedata(new Request("http://localhost/api/helsedata"));
+            if (!svar.ok) throw new Error(`Svarte ${svar.status}`);
+            process.stdout.write(await svar.text());
+          ' > helsedata.json
+      # Hver indikator må ha minst ett tall for hele landet. Oversikten viser antall tall per geografi.
+      - name: Sjekk svaret
+        run: |
+          jq -r '.indikatorer[] | "\(.id): \(.perioder | first)–\(.perioder | last), " + ([.serier | to_entries[] | "\(.key)=\([.value[].verdier[] | numbers] | length)"] | join(" "))' helsedata.json
+          jq -e '(.indikatorer | length == 22) and all(.indikatorer[]; [.serier["0"][]?.verdier[] | numbers] | length > 0)' helsedata.json

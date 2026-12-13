@@ -100,4 +100,4 @@ public/         index.html og global.css
 - Det finnes ingen brukerkontoer. Eierskap til en historie avgjøres bare av slettenøkkelen i nettleseren.
 - Hvis bildet lastes opp, men lagringen av historien feiler, blir bildet liggende igjen i Netlify Blobs.
 - Lokalt (`netlify dev`, CLI 27.29.0) blir 403- og 404-svar fra API-et ikke riktige: CLI-en prøver da stier som `/api/stories/5.html` og kaller funksjonen på nytt. I produksjon og Deploy Previews virker feilkodene som de skal.
-- Røyktesten, UU-testene og E2E-testene for `/tall` henter ekte tall fra FHI og SSB. Er kildene nede, feiler de testene uten at koden er feil. Tabellnumre og dimensjoner står i `netlify/functions/helsedata.mts`, og røyktesten fanger opp om kildene endrer dem.
+- UU- og E2E-testene for `/tall` bruker faste testtall (`test/fixtures/helsedata.json`). Ekte tall fra FHI og SSB sjekkes bare av workflowen «Ekte helsetall» (`.github/workflows/helsedata.yml`) den 1. hver måned, eller når den startes for hånd. Endrer kildene en tabell mellom to slike kjøringer, viser siden de sist lagrede tallene til feilen er rettet. Tabellnumre og dimensjoner står i `netlify/functions/helsedata.mts`.
