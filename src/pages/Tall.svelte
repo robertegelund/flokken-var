@@ -34,7 +34,10 @@
     // Indikatorer for alle aldre (som selvmord) vises uansett valg.
     $: indikatorer = data?.indikatorer.filter(i =>
         valgtAldersgruppe === "alle" || i.aldersgruppe === valgtAldersgruppe || i.aldersgruppe === "alle") ?? []
-    $: antallApne = indikatorer.filter(i => !skjult.has(i.id)).length
+    // Listen viser bare grafene som har tall for valgt fylke. De andre vises likevel under, med merknad.
+    $: iListen = indikatorer.filter(i => !fylkesmerknad(i, fylke))
+    $: antallApne = iListen.filter(i => !skjult.has(i.id)).length
+    $: utenfor = indikatorer.length - iListen.length
 
     const vis = (id, apen) => {
         if (apen) skjult.delete(id)
@@ -89,25 +92,27 @@
         <p class="hentet">Tallene ble hentet fra kildene {formaterDato(data.hentet)}, og hentes på nytt hver måned.</p>
 
         <fieldset class="utvalg">
-            <legend>Velg statistikk ({antallApne} av {indikatorer.length} vises)</legend>
+            <legend>Velg statistikk ({antallApne} av {iListen.length} vises)</legend>
             <div class="knapper">
                 <button type="button" on:click={() => visAlle(true)}>Vis alle</button>
                 <button type="button" on:click={() => visAlle(false)}>Skjul alle</button>
             </div>
             <ul>
-                {#each indikatorer as indikator (indikator.id)}
-                    {@const merknad = fylkesmerknad(indikator, fylke)}
+                {#each iListen as { id, tittel } (id)}
                     <li>
                         <label>
-                            <input type="checkbox" checked={!skjult.has(indikator.id)} on:change={(e) => vis(indikator.id, e.currentTarget.checked)} />
-                            <span>
-                                {indikator.tittel}
-                                {#if merknad}<span class="merkelapp">{merknad}</span>{/if}
-                            </span>
+                            <input type="checkbox" checked={!skjult.has(id)} on:change={(e) => vis(id, e.currentTarget.checked)} />
+                            {tittel}
                         </label>
                     </li>
                 {/each}
             </ul>
+            {#if utenfor}
+                <p class="utenfor">
+                    {utenfor === 1 ? "Én graf" : `${utenfor} grafer`} har ikke tall for {fylke.navn} og står ikke i listen.
+                    De vises likevel under, med tall for hele landet og merknaden «Ingen tall for {fylke.navn}».
+                </p>
+            {/if}
         </fieldset>
     {/if}
 
@@ -222,6 +227,10 @@
         padding: 0.2rem 0;
         text-align: left;
         break-inside: avoid;
+    }
+
+    .utenfor {
+        margin: 1rem 0 0;
     }
 
     .utvalg label {

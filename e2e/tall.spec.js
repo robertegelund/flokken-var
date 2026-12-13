@@ -23,7 +23,9 @@ test("fylkesvelgeren bytter tall der kilden har fylker, og sier fra der den ikke
     await expect(depresjon.locator("figcaption")).toHaveText(/^Oslo, prosent\./)
     const helsevern = page.getByRole("article", { name: "Pasienter i psykisk helsevern for voksne" })
     await expect(helsevern.getByRole("button")).toHaveAccessibleName("Pasienter i psykisk helsevern for voksne Ingen tall for Oslo, viser hele landet")
-    await expect(page.getByRole("checkbox", { name: "Pasienter i psykisk helsevern for voksne Ingen tall for Oslo, viser hele landet" })).toBeChecked()
+    // Grafer uten tall for fylket står ikke i listen, men vises under med merknad.
+    await expect(page.getByRole("checkbox", { name: /^Pasienter i psykisk helsevern for voksne/ })).toHaveCount(0)
+    await expect(page.getByRole("checkbox", { name: /^Depressive symptomer blant ungdom/ })).toHaveCount(1)
     await expect(depresjon.getByText(/Ingen tall for/)).toHaveCount(0)
     await expect(helsevern.locator("figcaption")).toHaveText(/^Hele landet, pasienter\./)
 })
