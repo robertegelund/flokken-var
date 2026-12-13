@@ -15,6 +15,8 @@
     let laster = true
     let valgtFylke = "0"
     let valgtAldersgruppe = "alle"
+    // Id-ene til grafene brukeren har åpnet. Gjelder på tvers av fylke og aldersgruppe.
+    let apne = new Set()
 
     const aldersgrupper = [
         { kode: "alle", navn: "Alle aldersgrupper" },
@@ -29,8 +31,19 @@
 
     $: fylke = data?.fylker.find(f => f.kode === valgtFylke)
     // Indikatorer for alle aldre (som selvmord) vises uansett valg.
-    $: indikatorer = data?.indikatorer.filter(i =>
+    $: iAldersgruppe = data?.indikatorer.filter(i =>
         valgtAldersgruppe === "alle" || i.aldersgruppe === valgtAldersgruppe || i.aldersgruppe === "alle") ?? []
+    // Bare indikatorer med tall for valgt fylke vises.
+    $: indikatorer = iAldersgruppe.filter(i => i.serier[valgtFylke])
+    $: utenfor = iAldersgruppe.length - indikatorer.length
+
+    const veksle = (id) => {
+        if (!apne.delete(id)) apne.add(id)
+        apne = apne
+    }
+    const apneAlle = (apen) => {
+        apne = new Set(apen ? indikatorer.map(i => i.id) : [])
+    }
 </script>
 
 <section id="hovedinnhold" tabindex="-1" class="tall">
@@ -69,10 +82,24 @@
         </div>
         <p class="hentet">Tallene ble hentet fra kildene {formaterDato(data.hentet)}, og hentes på nytt hver måned.</p>
 
-        {#each indikatorer as indikator (indikator.id)}
-            <Indikator {indikator} {fylke} />
-        {/each}
+        <div class="kontroller">
+            <p>Velg en overskrift for å se grafen og tallene.</p>
+            <div class="knapper">
+                <button type="button" on:click={() => apneAlle(true)}>Åpne alle</button>
+                <button type="button" on:click={() => apneAlle(false)}>Lukk alle</button>
+            </div>
+        </div>
+        {#if utenfor}
+            <p class="utenfor">
+                {utenfor === 1 ? "Én graf" : `${utenfor} grafer`} i denne aldersgruppen har ikke tall for {fylke.navn}
+                og vises ikke. Velg «Hele landet» for å se alle.
+            </p>
+        {/if}
     {/if}
+
+    {#each indikatorer as indikator (indikator.id)}
+        <Indikator {indikator} {fylke} apen={apne.has(indikator.id)} veksle={() => veksle(indikator.id)} />
+    {/each}
 
     <aside class="hjelp" aria-labelledby="hjelp-tittel">
         <h2 id="hjelp-tittel">Trenger du noen å snakke med?</h2>
@@ -100,6 +127,7 @@
         font-size: clamp(2.8rem, 2rem + 2vw, 4rem);
         font-weight: 400;
         text-align: center;
+        margin-bottom: 3.5rem;
     }
 
     .ingress, .hentet {
@@ -144,5 +172,34 @@
     select {
         padding: 0.5rem;
         margin-left: 1rem;
+    }
+
+    .kontroller {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+        margin: 4rem 0 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #d9d9d9;
+    }
+
+    .kontroller p {
+        margin: 0;
+    }
+
+    .knapper {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .knapper button {
+        margin: 0;
+        padding: 0.5rem 1.5rem;
+    }
+
+    .utenfor {
+        margin: 0 0 1rem;
     }
 </style>
