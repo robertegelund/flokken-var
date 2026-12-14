@@ -103,7 +103,7 @@
 
     {#if Object.keys(feil).length}
         <div class="feiloppsummering" role="alert" tabindex="-1" bind:this={feiloppsummering}>
-            <h2>Litt mangler før du kan publisere</h2>
+            <h2>Noe mangler før du kan publisere</h2>
             <ul>
                 {#each Object.entries(feil) as [id, tekst] (id)}
                     <li><a href="#{id}" on:click={fokuserFelt(id)}>{tekst}</a></li>
