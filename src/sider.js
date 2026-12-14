@@ -14,12 +14,11 @@ export const sider = [
         komponent: Historier,
         sok: "Søk i historier",
         undersider: [
-            { sti: "/historier", tittel: "Flokkhistorier" },
             { sti: "/historier/del-din-historie", tittel: "Del din historie" }
         ]
     },
-    { sti: "/fagfolk", tittel: "Fagfolk", komponent: Flokken, sok: "Søk i fagfolk" },
-    { sti: "/tall", tittel: "Tall", sidetittel: "Tall om psykisk helse", komponent: Tall }
+    { sti: "/fagfolk", tittel: "Fagfolkene", komponent: Flokken, sok: "Søk i fagfolk" },
+    { sti: "/tall", tittel: "Tallene", sidetittel: "Tall om psykisk helse", komponent: Tall }
 ]
 
 // Sti -> side og sidetittel, bygd én gang slik at oppslaget er O(1).

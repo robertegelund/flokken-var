@@ -1,8 +1,10 @@
 <script>
+    import { tick } from "svelte"
     import { lagreHistorie, lastOppHistorieBilde } from "../utils/historie-handtering.js"
+    import { lenkeKlikk } from "../utils/router.js"
     export let onHistorieDelt = () => {}
-    let historieTittel
-    let historieInnhold
+    let historieTittel = ""
+    let historieInnhold = ""
     let historieKategorier = ["Familie", "Vennskap", "Forhold", "Barndom", "Seksualitet", "Arbeid", "Fritid", "Annet"]
     let valgteHistorieKategorier = ["Familie"]
     let files
@@ -11,30 +13,37 @@
     let historienErDelt = false
     let feilmelding = ""
     let senderInn = false
+    let forsokt = false
+    let feiloppsummering
+    let statusmelding
+    let tittelfelt
     const tillatteFiltyper = ["image/jpeg", "image/png", "image/webp"]
     const maksFilstorrelse = 5 * 1024 * 1024
 
-    const validerHistorieBilde = (fil) => {
-        if (!tillatteFiltyper.includes(fil.type)) {
-            return "Du kan kun laste opp JPG, PNG eller WEBP."
-        }
-        if (fil.size > maksFilstorrelse) {
-            return "Bildet må være mindre enn 5 MB."
-        }
-        return ""
+    // Feil per felt, med feltets id som nøkkel, slik at oppsummeringen kan lenke til feltet.
+    const valider = (tittel, innhold, kategorier, bilde) => {
+        const feil = {}
+        if (!tittel.trim()) feil["historie-navn"] = "Skriv hva historien din heter."
+        if (!innhold.trim()) feil["historie-innhold"] = "Skriv historien din."
+        if (kategorier.length === 0) feil["historie-kategori"] = "Velg minst én historiekategori."
+        if (bilde && !tillatteFiltyper.includes(bilde.type)) feil["historie-bilde-opplasting-input"] = "Du kan kun laste opp JPG, PNG eller WEBP."
+        else if (bilde?.size > maksFilstorrelse) feil["historie-bilde-opplasting-input"] = "Bildet må være mindre enn 5 MB."
+        return feil
     }
 
+    // Etter første innsending oppdateres feilene mens brukeren retter dem.
+    $: feil = forsokt ? valider(historieTittel, historieInnhold, valgteHistorieKategorier, historieBildeFil) : {}
+
     const sendInnHistorie = async () => {
-        feilmelding = valgteHistorieKategorier.length === 0
-            ? "Velg minst én historiekategori."
-            : historieBildeFil ? validerHistorieBilde(historieBildeFil) : ""
-        if (feilmelding) {
+        forsokt = true
+        feilmelding = ""
+        await tick()
+        if (Object.keys(feil).length) {
+            feiloppsummering.focus()
             return
         }
 
         senderInn = true
-        historienErDelt = false
-
         let historieBildeUrl = ""
         if (historieBildeFil) {
             historieBildeUrl = await lastOppHistorieBilde(historieBildeFil)
@@ -49,52 +58,96 @@
         const bildebeskrivelse = historieBildeUrl ? historieBildeBeskrivelse.trim() : ""
         historienErDelt = await lagreHistorie(historieTittel.trim(), historieInnhold.trim(), valgteHistorieKategorier, bildebeskrivelse, historieBildeUrl)
         senderInn = false
-        if (historienErDelt) {
-            tomSkjema()
-            onHistorieDelt()
+        if (!historienErDelt) {
+            feilmelding = "Kunne ikke dele historien. Prøv igjen."
+            return
         }
-        else feilmelding = "Kunne ikke dele historien. Prøv igjen."
+        tomSkjema()
+        onHistorieDelt()
+        // Skjemaet erstattes av statusmeldingen, så fokus må flyttes dit.
+        await tick()
+        statusmelding.focus()
     }
 
-    // Etter vellykket deling tømmes skjemaet, slik at en ny historie kan deles.
     const tomSkjema = () => {
+        forsokt = false
         historieTittel = ""
         historieInnhold = ""
         valgteHistorieKategorier = ["Familie"]
-        files = new DataTransfer().files
+        files = undefined
         historieBildeBeskrivelse = ""
+    }
+
+    const skrivNyHistorie = async () => {
+        historienErDelt = false
+        await tick()
+        tittelfelt.focus()
+    }
+
+    const fokuserFelt = (id) => (event) => {
+        event.preventDefault()
+        document.getElementById(id).focus()
     }
 </script>
 
-<form on:submit|preventDefault={sendInnHistorie}>
-    <label for="historie-navn">Hva heter historien din? (Feltet må ha noe innhold)</label>
-    <input id="historie-navn" bind:value={historieTittel} autocomplete="off" required/>
-    <label for="historie-innhold">Her kan du fortelle din historie (Feltet må ha noe innhold)</label>
-    <textarea id="historie-innhold" bind:value={historieInnhold} required></textarea>
-    <fieldset class="historie-kategorier">
-        <legend>Velg historiekategori(er)</legend>
-        {#each historieKategorier as historieKategori (historieKategori)}
+{#if historienErDelt}
+    <div class="historie-er-delt" role="status" tabindex="-1" bind:this={statusmelding}>
+        <h2>Historien din er publisert</h2>
+        <p>Takk for at du delte den. Nå kan andre lese den på Historiene-siden.</p>
+        <a href="/historier" on:click={lenkeKlikk("/historier")}>Se historien din på Historiene-siden</a>
+        <button type="button" on:click={skrivNyHistorie}>Skriv en ny historie</button>
+    </div>
+{:else}
+<form novalidate on:submit|preventDefault={sendInnHistorie}>
+    <p class="pakrevd-forklaring">Felt merket med <span class="pakrevd" aria-hidden="true">*</span> må fylles ut.</p>
+
+    {#if Object.keys(feil).length}
+        <div class="feiloppsummering" role="alert" tabindex="-1" bind:this={feiloppsummering}>
+            <h2>Noe mangler før historien kan publiseres</h2>
+            <ul>
+                {#each Object.entries(feil) as [id, tekst] (id)}
+                    <li><a href="#{id}" on:click={fokuserFelt(id)}>{tekst}</a></li>
+                {/each}
+            </ul>
+        </div>
+    {/if}
+
+    <label for="historie-navn">Hva heter historien din? <span class="pakrevd" aria-hidden="true">*</span></label>
+    {#if feil["historie-navn"]}<p id="historie-navn-feil" class="feil">Feil: {feil["historie-navn"]}</p>{/if}
+    <input id="historie-navn" bind:this={tittelfelt} bind:value={historieTittel} autocomplete="off" required
+        aria-invalid={!!feil["historie-navn"]} aria-describedby={feil["historie-navn"] ? "historie-navn-feil" : undefined}/>
+
+    <label for="historie-innhold">Her kan du fortelle din historie <span class="pakrevd" aria-hidden="true">*</span></label>
+    {#if feil["historie-innhold"]}<p id="historie-innhold-feil" class="feil">Feil: {feil["historie-innhold"]}</p>{/if}
+    <textarea id="historie-innhold" bind:value={historieInnhold} required
+        aria-invalid={!!feil["historie-innhold"]} aria-describedby={feil["historie-innhold"] ? "historie-innhold-feil" : undefined}></textarea>
+
+    <fieldset class="historie-kategorier" aria-describedby={feil["historie-kategori"] ? "historie-kategori-feil" : undefined}>
+        <legend>Velg historiekategori(er) <span class="pakrevd" aria-hidden="true">*</span></legend>
+        {#if feil["historie-kategori"]}<p id="historie-kategori-feil" class="feil">Feil: {feil["historie-kategori"]}</p>{/if}
+        {#each historieKategorier as historieKategori, i (historieKategori)}
             <label class="historie-kategori-valg">
-                <input type="checkbox" bind:group={valgteHistorieKategorier} value={historieKategori}>
+                <input type="checkbox" id={i === 0 ? "historie-kategori" : undefined} bind:group={valgteHistorieKategorier} value={historieKategori}>
                 {historieKategori}
             </label>
         {/each}
     </fieldset>
-        <label for="historie-bilde-opplasting-input">Legg til et historiebilde (Du velger selv om du vil ha bilde)</label>
-            <input id="historie-bilde-opplasting-input" type="file" accept="image/png,image/jpeg,image/webp" bind:files>
-            {#if feilmelding}
-                <p class="opplasting-feil" aria-live="assertive">{feilmelding}</p>
-            {/if}
-            {#if historieBildeFil}
-                <label for="historie-bilde-beskrivelse">Beskriv bildet med noen ord (for skjermlesere)</label>
-                <input id="historie-bilde-beskrivelse" bind:value={historieBildeBeskrivelse} autocomplete="off" placeholder="F.eks. «To venner som ler sammen utendørs»">
-            {/if}
 
-        <button disabled={senderInn}>{senderInn ? "Deler historien …" : "Del din historie"}</button>
-        {#if historienErDelt}
-            <p class="historie-er-delt" aria-live="polite"><b>Historien din er delt. Klikk Flokkhistorier øverst for å se den.</b></p>
-        {/if}
+    <label for="historie-bilde-opplasting-input">Legg til et historiebilde (valgfritt)</label>
+    {#if feil["historie-bilde-opplasting-input"]}<p id="historie-bilde-feil" class="feil">Feil: {feil["historie-bilde-opplasting-input"]}</p>{/if}
+    <input id="historie-bilde-opplasting-input" type="file" accept="image/png,image/jpeg,image/webp" bind:files
+        aria-invalid={!!feil["historie-bilde-opplasting-input"]} aria-describedby={feil["historie-bilde-opplasting-input"] ? "historie-bilde-feil" : undefined}>
+    {#if historieBildeFil}
+        <label for="historie-bilde-beskrivelse">Beskriv bildet med noen ord (for skjermlesere)</label>
+        <input id="historie-bilde-beskrivelse" bind:value={historieBildeBeskrivelse} autocomplete="off" placeholder="F.eks. «To venner som ler sammen utendørs»">
+    {/if}
+
+    {#if feilmelding}
+        <p class="feil" role="alert">{feilmelding}</p>
+    {/if}
+    <button disabled={senderInn}>{senderInn ? "Deler historien …" : "Del din historie"}</button>
 </form>
+{/if}
 
 <style>
     form {
@@ -153,14 +206,54 @@
         cursor: pointer;
     }
 
-    .opplasting-feil {
+    .pakrevd {
         color: #a80000;
-        font-size: 1.6rem;
+        font-weight: bold;
+    }
+
+    .pakrevd-forklaring {
         margin-bottom: 2rem;
     }
 
-    .historie-er-delt {
-        margin-top: 2rem;
+    .feil {
+        color: #a80000;
+        font-size: 1.6rem;
+        font-weight: bold;
+        margin: 0 0 1rem;
+    }
+
+    [aria-invalid="true"] {
+        border-bottom: solid 0.3rem #a80000;
+    }
+
+    .feiloppsummering {
+        border: solid 0.3rem #a80000;
+        padding: 1.5rem 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .feiloppsummering h2, .historie-er-delt h2 {
         font-size: 2rem;
+        margin: 0 0 1rem;
+    }
+
+    .feiloppsummering a {
+        color: #a80000;
+    }
+
+    .historie-er-delt {
+        width: min(70rem, 92%);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+        border: solid 0.3rem #00703c;
+        padding: 2rem;
+        font-size: 1.8rem;
+    }
+
+    .historie-er-delt button {
+        align-self: flex-start;
+        margin: 0;
     }
 </style>

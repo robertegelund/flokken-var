@@ -4,9 +4,9 @@ test("tilbake- og fremknappene i nettleseren følger klientruteren", async ({ pa
     await page.goto("/")
     await page.getByRole("link", { name: /Les og del historier/ }).click()
     await expect(page).toHaveURL(/\/historier$/)
-    await page.getByRole("link", { name: "Fagfolk", exact: true }).click()
+    await page.getByRole("link", { name: "Fagfolkene" }).click()
     await expect(page).toHaveURL(/\/fagfolk$/)
-    await expect(page).toHaveTitle("Fagfolk – Flokken vår.")
+    await expect(page).toHaveTitle("Fagfolkene – Flokken vår.")
 
     await page.goBack()
     await expect(page).toHaveURL(/\/historier$/)
@@ -53,7 +53,7 @@ test("undersider ligger under hovedpunktet sitt i menyen", async ({ page }) => {
     await page.mouse.move(0, 0)
     await historiene.focus()
     await page.keyboard.press("Tab")
-    await expect(page.getByRole("link", { name: "Flokkhistorier" })).toBeFocused()
+    await expect(delLenke).toBeFocused()
     await expect(undermeny).toHaveCSS("opacity", "1")
     await page.keyboard.press("Escape")
     await expect(historiene).toBeFocused()
@@ -71,14 +71,14 @@ test("undersider ligger under hovedpunktet sitt i menyen", async ({ page }) => {
 test("pekeren kan flyttes gradvis fra «Historiene» ned i undermenyen og klikke der", async ({ page }) => {
     await page.goto("/tall")
     await page.getByRole("link", { name: "Historiene" }).hover()
-    const flokk = page.getByRole("link", { name: "Flokkhistorier" })
+    const del = page.getByRole("link", { name: "Del din historie" })
     await expect(page.locator(".undermeny > ul")).toHaveCSS("opacity", "1")
-    const boks = await flokk.boundingBox()
+    const boks = await del.boundingBox()
     await page.mouse.move(boks.x + boks.width / 2, boks.y + boks.height / 2, { steps: 15 })
     await expect(page.locator(".undermeny > ul")).toHaveCSS("opacity", "1")
     await page.mouse.down()
     await page.mouse.up()
-    await expect(page).toHaveURL(/\/historier$/)
+    await expect(page).toHaveURL(/\/historier\/del-din-historie$/)
 })
 
 test("hamburgermenyen på mobil åpnes og lukkes, og undersidene vises fast under hovedpunktet", async ({ page }) => {
@@ -102,7 +102,7 @@ test("hamburgermenyen på mobil åpnes og lukkes, og undersidene vises fast unde
 
     // Sidebytte lukker menyen.
     await knapp.click()
-    await page.getByRole("link", { name: "Fagfolk" }).click()
+    await page.getByRole("link", { name: "Fagfolkene" }).click()
     await expect(page).toHaveURL(/\/fagfolk$/)
     await expect(knapp).toHaveAttribute("aria-expanded", "false")
 })

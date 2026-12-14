@@ -18,7 +18,7 @@
 </script>
 
 <section id="hovedinnhold" tabindex="-1">
-    <h1 class="sr-only">Fagfolk</h1>
+    <h1 class="sr-only">Fagfolkene</h1>
     {#if henterFlokkMedlemmer}
         <p class="flokkmedlemmer-status" aria-live="polite">Laster fagfolk …</p>
     {:else if valgtFlokk.length === 0}

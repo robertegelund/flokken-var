@@ -44,11 +44,7 @@
         {/if}
 
         <p class="historie-innhold"><em>{historieData.content.slice(0, 40)}</em>{historieData.content.length > 40 ? " [...]" : ""}</p>
-        <div class="historie-valgte-kategorier">
-            {#each historieData.categories as valgtHistorieKategori, i (i)}
-                <span class="historie-valgt-kategori"> {valgtHistorieKategori} | </span>
-            {/each}
-        </div>
+        <div class="historie-valgte-kategorier">{historieData.categories.join(" | ")}</div>
         <div class="historie-delt-dato"><time datetime={historieData.publishedAt}>{new Date(historieData.publishedAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short", year: "numeric" })}</time></div>
     </button>
 
@@ -92,11 +88,7 @@
         margin-bottom: calc(1.8rem * 1.5);
     }
 
-    .historie-valgte-kategorier {
-        text-align: right;
-    }
-
-    .historie-delt-dato, .historie-valgt-kategori {
+    .historie-delt-dato, .historie-valgte-kategorier {
         font-size: 1.6rem;
         text-align: right;
     }

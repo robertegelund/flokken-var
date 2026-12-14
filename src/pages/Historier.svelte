@@ -25,7 +25,7 @@
 </script>
 
 <section id="hovedinnhold" tabindex="-1">
-    <h1 class="sr-only">{aktivFane === "FlokkHistorier" ? "Flokkhistorier" : "Del din historie"}</h1>
+    <h1 class="sr-only">{aktivFane === "FlokkHistorier" ? "Historiene" : "Del din historie"}</h1>
     {#if aktivFane === "FlokkHistorier"}
         {#if henterHistorier}
             <p class="historier-status" aria-live="polite">Laster historier …</p>
