@@ -6,7 +6,7 @@ test.beforeEach(({ page }) => brukTesttall(page))
 
 test("tallsiden viser alle indikatorene med tabell, kilde og hjelpetelefoner", async ({ page }) => {
     await page.goto("/")
-    await page.getByRole("link", { name: "Se tall om psykisk helse i Norge." }).click()
+    await page.getByRole("link", { name: "Se tallene om psykisk helse." }).click()
     await expect(page).toHaveTitle("Tall om psykisk helse – Flokken vår.")
     await expect(page.getByRole("link", { name: "116 123" })).toHaveAttribute("href", "tel:116123")
     await expect(page.getByRole("article")).toHaveCount(22)

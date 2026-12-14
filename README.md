@@ -9,9 +9,9 @@ Live: <https://flokken-var.netlify.app/>
 ## Funksjoner
 
 - **Historiene** (`/historier`): les andres historier og søk i listen. Under `/historier/del-din-historie` publiserer du din egen med kategorier og valgfritt bilde (JPG, PNG eller WEBP, maks 5 MB).
-- **Fagfolk** (`/fagfolk`): oversikt over fagfolk fra databasen, med fritekstsøk.
+- **Fagfolkene** (`/fagfolk`): oversikt over fagfolk fra databasen, med fritekstsøk.
 - **Tall om psykisk helse** (`/tall`): 22 indikatorer fra FHI og SSB for voksne, barn og unge, med valg av fylke og aldersgruppe. Hver graf har tekstoppsummering, datatabell, kilde og lisens. Siden viser hjelpetelefoner.
-- **Hovedmeny**: Forside, Historiene, Fagfolk og Tall. Undersider ligger under sitt hovedpunkt (feltet `undersider` i `src/sider.js`) og felles ut ved hover og tastaturfokus. Escape skjuler undermenyen.
+- **Hovedmeny**: Forsiden, Historiene, Fagfolkene og Tallene. Undersider ligger under sitt hovedpunkt (feltet `undersider` i `src/sider.js`) og felles ut ved hover og tastaturfokus. Escape skjuler undermenyen.
 - **Slette egen historie**: når du publiserer, lager serveren en hemmelig slettenøkkel som lagres i nettleserens `localStorage`. Du kan derfor bare slette historien fra samme nettleser. Det finnes ingen innlogging.
 - **Tilgjengelighet**: hopp-til-innhold-lenke, fokus flyttes til innholdet ved sidebytte, og sidetittelen leses opp av skjermleser.
 

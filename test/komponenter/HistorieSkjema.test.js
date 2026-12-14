@@ -9,15 +9,6 @@ vi.mock("../../src/utils/historie-handtering.js", () => ({
     lastOppHistorieBilde: vi.fn(),
 }))
 
-// jsdom har ikke DataTransfer, som skjemaet bruker for å tømme filfeltet.
-globalThis.DataTransfer ??= class {
-    get files() {
-        const input = document.createElement("input")
-        input.type = "file"
-        return input.files
-    }
-}
-
 // Velger en fil i filfeltet slik nettleseren gjør: files settes, og change sendes.
 // (user-event.upload gjør files skrivebeskyttet, som kolliderer med bind:files.)
 const velgFil = async (input, valgt) => {
@@ -46,14 +37,33 @@ beforeEach(() => {
     bruker = userEvent.setup()
 })
 
+// Feilen vises både i oppsummeringen (lenke) og ved feltet.
+const feilVed = (felt) => document.getElementById(felt.getAttribute("aria-describedby"))?.textContent
+
 describe("validering", () => {
-    test("uten kategori vises feilmelding, og ingenting sendes", async () => {
+    test("tomme påkrevde felt gir oppsummering med fokus og feil ved hvert felt, og ingenting sendes", async () => {
         render(HistorieSkjema)
-        await fyllUt(bruker)
         await bruker.click(screen.getByLabelText("Familie"))
         await bruker.click(delKnapp())
-        expect(await screen.findByText("Velg minst én historiekategori.")).toBeTruthy()
+        const oppsummering = screen.getByRole("alert")
+        expect(document.activeElement).toBe(oppsummering)
+        expect(oppsummering.querySelectorAll("a")).toHaveLength(3)
+        const tittel = screen.getByLabelText(/Hva heter historien din/)
+        expect(tittel.getAttribute("aria-invalid")).toBe("true")
+        expect(feilVed(tittel)).toBe("Feil: Skriv hva historien din heter.")
+        expect(feilVed(screen.getByRole("group", { name: /historiekategori/ }))).toBe("Feil: Velg minst én historiekategori.")
         expect(lagreHistorie).not.toHaveBeenCalled()
+    })
+
+    test("lenken i oppsummeringen flytter fokus til feltet, og feilen forsvinner når den rettes", async () => {
+        render(HistorieSkjema)
+        await bruker.click(delKnapp())
+        await bruker.click(screen.getByRole("link", { name: "Skriv historien din." }))
+        const innhold = screen.getByLabelText(/fortelle din historie/)
+        expect(document.activeElement).toBe(innhold)
+        await bruker.type(innhold, "Noe")
+        expect(innhold.getAttribute("aria-invalid")).toBe("false")
+        expect(screen.queryByRole("link", { name: "Skriv historien din." })).toBeNull()
     })
 
     test("feil filtype gir feilmelding før opplasting", async () => {
@@ -61,7 +71,7 @@ describe("validering", () => {
         await fyllUt(bruker)
         await velgFil(filfelt(), fil("bilde.gif", "image/gif"))
         await bruker.click(delKnapp())
-        expect(await screen.findByText("Du kan kun laste opp JPG, PNG eller WEBP.")).toBeTruthy()
+        expect(feilVed(filfelt())).toBe("Feil: Du kan kun laste opp JPG, PNG eller WEBP.")
         expect(lastOppHistorieBilde).not.toHaveBeenCalled()
         expect(lagreHistorie).not.toHaveBeenCalled()
     })
@@ -71,16 +81,8 @@ describe("validering", () => {
         await fyllUt(bruker)
         await velgFil(filfelt(), fil("stort.jpg", "image/jpeg", 5 * 1024 * 1024 + 1))
         await bruker.click(delKnapp())
-        expect(await screen.findByText("Bildet må være mindre enn 5 MB.")).toBeTruthy()
+        expect(feilVed(filfelt())).toBe("Feil: Bildet må være mindre enn 5 MB.")
         expect(lastOppHistorieBilde).not.toHaveBeenCalled()
-    })
-
-    test("feilmeldingen leses opp av skjermlesere", async () => {
-        render(HistorieSkjema)
-        await fyllUt(bruker)
-        await bruker.click(screen.getByLabelText("Familie"))
-        await bruker.click(delKnapp())
-        expect((await screen.findByText("Velg minst én historiekategori.")).getAttribute("aria-live")).toBe("assertive")
     })
 })
 
@@ -91,7 +93,7 @@ describe("innsending", () => {
         await fyllUt(bruker, { tittel: "  Tittel  ", innhold: " Innhold " })
         await bruker.click(screen.getByLabelText("Arbeid"))
         await bruker.click(delKnapp())
-        expect(await screen.findByText(/Historien din er delt/)).toBeTruthy()
+        expect(await screen.findByText(/Historien din er publisert/)).toBeTruthy()
         expect(lastOppHistorieBilde).not.toHaveBeenCalled()
         expect(lagreHistorie).toHaveBeenCalledWith("Tittel", "Innhold", ["Familie", "Arbeid"], "", "")
         expect(onHistorieDelt).toHaveBeenCalledOnce()
@@ -103,7 +105,7 @@ describe("innsending", () => {
         await velgFil(filfelt(), fil("bilde.png", "image/png"))
         await bruker.type(screen.getByLabelText(/Beskriv bildet/), " To venner ")
         await bruker.click(delKnapp())
-        await screen.findByText(/Historien din er delt/)
+        await screen.findByText(/Historien din er publisert/)
         expect(lastOppHistorieBilde).toHaveBeenCalledOnce()
         expect(lagreHistorie).toHaveBeenCalledWith("Min historie", "Dette skjedde.", ["Familie"], "To venner", "/api/pictures/1.png")
     })
@@ -115,13 +117,18 @@ describe("innsending", () => {
         expect(screen.getByLabelText(/Beskriv bildet/)).toBeTruthy()
     })
 
-    test("skjemaet tømmes etter vellykket deling", async () => {
+    test("etter publisering vises status med fokus og lenke, og «Skriv en ny historie» gir et tomt skjema", async () => {
         render(HistorieSkjema)
         await fyllUt(bruker)
         await bruker.click(screen.getByLabelText("Arbeid"))
         await bruker.click(delKnapp())
-        await screen.findByText(/Historien din er delt/)
-        expect(screen.getByLabelText(/Hva heter historien din/).value).toBe("")
+        const status = await screen.findByRole("status")
+        expect(document.activeElement).toBe(status)
+        expect(screen.getByRole("link", { name: /Historiene-siden/ }).getAttribute("href")).toBe("/historier")
+        await bruker.click(screen.getByRole("button", { name: "Skriv en ny historie" }))
+        const tittel = screen.getByLabelText(/Hva heter historien din/)
+        expect(document.activeElement).toBe(tittel)
+        expect(tittel.value).toBe("")
         expect(screen.getByLabelText(/fortelle din historie/).value).toBe("")
         expect(screen.getByLabelText("Familie").checked).toBe(true)
         expect(screen.getByLabelText("Arbeid").checked).toBe(false)
@@ -136,8 +143,7 @@ describe("innsending", () => {
         expect(delKnapp().disabled).toBe(true)
         expect(delKnapp().textContent).toContain("Deler historien")
         fullfor(true)
-        await screen.findByText(/Historien din er delt/)
-        expect(delKnapp().disabled).toBe(false)
+        expect(await screen.findByText(/Historien din er publisert/)).toBeTruthy()
     })
 
     test("feilet bildeopplasting gir feilmelding, og historien lagres ikke", async () => {

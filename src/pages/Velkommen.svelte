@@ -8,9 +8,9 @@
         Hva mente han egentlig? Vi lever alle i en og samme flokk. Med våre gleder, med våre sorger.
         Vi er individer, avhengige av hverandre – i det enkle og utfordrende. En del av samme livsprosjekt.
         Selv om du føler deg aleine, er du ikke aleine. Dette er en testversjon under arbeid. Historiene og fagfolkene er fiktive.
-        <a href="/historier" class="lenke-knapp" on:click={lenkeKlikk("/historier")}><b>Les og del historier.</b></a>
-        <a href="/fagfolk" class="lenke-knapp" on:click={lenkeKlikk("/fagfolk")}><b>Møt fagfolk.</b></a>
-        <a href="/tall" class="lenke-knapp" on:click={lenkeKlikk("/tall")}><b>Se tall om psykisk helse i Norge.</b></a>
+        <a href="/historier" class="lenke-knapp" on:click={lenkeKlikk("/historier")}><b>Les og del historiene.</b></a>
+        <a href="/fagfolk" class="lenke-knapp" on:click={lenkeKlikk("/fagfolk")}><b>Møt fagfolkene.</b></a>
+        <a href="/tall" class="lenke-knapp" on:click={lenkeKlikk("/tall")}><b>Se tallene om psykisk helse.</b></a>
     </p>
 </section>
 

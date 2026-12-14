@@ -85,8 +85,8 @@
         <div class="kontroller">
             <p>Velg en overskrift for å se grafen og tallene.</p>
             <div class="knapper">
-                <button type="button" on:click={() => apneAlle(true)}>Åpne alle</button>
-                <button type="button" on:click={() => apneAlle(false)}>Lukk alle</button>
+                <button type="button" class="knapp-sekundar" on:click={() => apneAlle(true)}>Åpne alle</button>
+                <button type="button" class="knapp-sekundar" on:click={() => apneAlle(false)}>Lukk alle</button>
             </div>
         </div>
         {#if utenfor}
@@ -135,8 +135,9 @@
     }
 
     .hjelp {
-        border: 1px solid #d9d9d9;
-        border-left: 0.6rem solid #1b64be;
+        border-left: 0.6rem solid #1f5f8b;
+        border-radius: 0.8rem;
+        background: #f3f7fa;
         padding: 1.5rem 2rem;
         margin: 2rem 0;
     }
@@ -170,7 +171,6 @@
     }
 
     select {
-        padding: 0.5rem;
         margin-left: 1rem;
     }
 
@@ -196,7 +196,7 @@
 
     .knapper button {
         margin: 0;
-        padding: 0.5rem 1.5rem;
+        padding: 0.6rem 1.8rem;
     }
 
     .utenfor {

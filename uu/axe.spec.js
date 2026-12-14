@@ -3,10 +3,10 @@ import { sjekkAxe, leggInnTestdata } from "./hjelpere.js"
 import { brukTesttall } from "../test/fixtures/helsetall.js"
 
 const sider = [
-    { sti: "/", navn: "Forside" },
+    { sti: "/", navn: "Forsiden" },
     { sti: "/historier", navn: "Historiene", venterPa: "UU-testhistorie" },
     { sti: "/historier/del-din-historie", navn: "Del din historie" },
-    { sti: "/fagfolk", navn: "Fagfolk", venterPa: "Testa" },
+    { sti: "/fagfolk", navn: "Fagfolkene", venterPa: "Testa" },
     // Grafene er lukket som standard, så alle åpnes før sjekken.
     { sti: "/tall", navn: "Tall om psykisk helse", venterPa: "Depressive symptomer blant ungdom", knapp: "Åpne alle" },
     { sti: "/finnes-ikke", navn: "Side ikke funnet" },

@@ -71,5 +71,5 @@ test("Del din historie kan sendes inn bare med tastatur", async ({ page }) => {
     await expect(page.getByRole("checkbox", { name: "Vennskap" })).toBeChecked()
     await page.getByRole("button", { name: "Del din historie" }).focus()
     await page.keyboard.press("Enter")
-    await expect(page.getByText("Historien din er delt")).toBeVisible()
+    await expect(page.getByText("Historien din er publisert")).toBeVisible()
 })
