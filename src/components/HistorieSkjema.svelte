@@ -157,53 +157,134 @@
         font-size: 1.8rem;
     }
 
-    input, textarea {
-        padding: 1rem;
-        margin-bottom: 3rem;
-        border: none;
-        border-bottom: dotted 0.2rem black;
+    label, legend {
+        font-weight: 400;
+        margin-bottom: 1rem;
     }
 
+    /* Kantfargen #767676 har 4,5:1 mot hvitt (WCAG 1.4.11 krever 3:1). */
+    input:not([type]), textarea {
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 2.8rem;
+        border: 0.15rem solid #767676;
+        border-radius: 0.8rem;
+        transition: border-color 0.15s;
+    }
+
+    input:not([type]):hover, textarea:hover {
+        border-color: #333;
+    }
 
     textarea {
-        height: 15rem;
-    }
-
-    label {
-        margin-bottom: 1.2rem;
+        height: 18rem;
+        resize: vertical;
     }
 
     .historie-kategorier {
         border: none;
         padding: 0;
-        margin: 0 0 3rem;
+        margin: 0 0 2.8rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
     }
 
-    .historie-kategorier legend {
+    .historie-kategorier legend, .historie-kategorier .feil {
+        width: 100%;
         padding: 0;
-        margin-bottom: 1.2rem;
         font-size: inherit;
     }
 
+    .historie-kategorier .feil {
+        font-size: 1.6rem;
+    }
+
+    /* Kategoriene som brikker. Den ekte avkrysningsboksen beholdes, så tastatur,
+       skjermleser og høykontrastmodus virker som før. */
     .historie-kategori-valg {
         display: flex;
         align-items: center;
         gap: 0.8rem;
-        margin-bottom: 0.8rem;
+        margin: 0;
+        padding: 0.8rem 1.6rem;
+        border: 0.15rem solid #767676;
+        border-radius: 99rem;
+        font-size: 1.6rem;
         cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .historie-kategori-valg:hover {
+        border-color: #333;
+    }
+
+    .historie-kategori-valg:has(:checked) {
+        background: #eaf2f8;
+        border-color: #1f5f8b;
+        font-weight: 400;
+    }
+
+    .historie-kategori-valg:has(:focus-visible) {
+        outline: 0.25rem solid #005fcc;
+        outline-offset: 0.2rem;
     }
 
     .historie-kategori-valg input {
+        width: 1.8rem;
+        height: 1.8rem;
         margin: 0;
+        accent-color: #1f5f8b;
         cursor: pointer;
     }
 
-    button {
-        padding: 1rem 2rem;
-        min-width: 18rem;
-        align-self: center;
-        margin-bottom: 2.5rem;
+    .historie-kategori-valg input:focus-visible {
+        outline: none;
+    }
+
+    input[type="file"] {
+        margin-bottom: 2.8rem;
+        border: none;
+        font-size: 1.6rem;
+    }
+
+    input[type="file"]::file-selector-button {
+        margin-right: 1.2rem;
+        padding: 0.8rem 1.6rem;
+        border: 0.15rem solid #1f5f8b;
+        border-radius: 99rem;
+        background: #fff;
+        color: #1f5f8b;
+        font: inherit;
         cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: #eaf2f8;
+    }
+
+    /* Hovedknappen: hvit tekst på #1f5f8b gir 6,8:1. */
+    button {
+        align-self: center;
+        min-width: 20rem;
+        margin: 1rem 0 2.5rem;
+        padding: 1.2rem 3rem;
+        border: none;
+        border-radius: 99rem;
+        background: #1f5f8b;
+        color: #fff;
+        font-weight: 400;
+        cursor: pointer;
+        transition: background-color 0.15s;
+    }
+
+    button:not(:disabled):hover {
+        background: #174a6d;
+    }
+
+    button:disabled {
+        background: #8aa9c0;
+        color: #fff;
+        cursor: progress;
     }
 
     .pakrevd {
@@ -223,12 +304,14 @@
     }
 
     [aria-invalid="true"] {
-        border-bottom: solid 0.3rem #a80000;
+        border-color: #a80000;
+        border-width: 0.2rem;
     }
 
     /* Rolig bakgrunn og bare en kantlinje til venstre, men fortsatt tydelig rødt (3:1 mot hvitt). */
     .feiloppsummering {
         border-left: solid 0.6rem #a80000;
+        border-radius: 0.8rem;
         background: #fdf4f3;
         padding: 1.5rem 2rem;
         margin-bottom: 3rem;
@@ -263,8 +346,10 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 1.5rem;
-        border: solid 0.3rem #00703c;
-        padding: 2rem;
+        border-left: solid 0.6rem #00703c;
+        border-radius: 0.8rem;
+        background: #f0f7f3;
+        padding: 2rem 2.4rem;
         font-size: 1.8rem;
     }
 
