@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test"
 
 test("tilbake- og fremknappene i nettleseren følger klientruteren", async ({ page }) => {
     await page.goto("/")
-    await page.getByRole("link", { name: /Les andres og del dine egne historier/ }).click()
+    await page.getByRole("link", { name: /Les og del historier/ }).click()
     await expect(page).toHaveURL(/\/historier$/)
     await page.getByRole("link", { name: "Fagfolk", exact: true }).click()
     await expect(page).toHaveURL(/\/fagfolk$/)
