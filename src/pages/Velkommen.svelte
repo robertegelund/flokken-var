@@ -4,7 +4,7 @@
 
 <section class="velkomstside" id="hovedinnhold" tabindex="-1">
     <h1 class="velkomstside-overskrift">Flokken <span>vår.</span></h1>
-    <p class="velkomstside-avsnitt">Smak på orda i overskriften. Per Fugelli snakket ikke om flokken vår bare én, men flere ganger.
+    <p class="velkomstside-avsnitt">Smak på orda ovenfor. Per Fugelli snakket om flokken vår gjentatte ganger.
         Hva mente han egentlig? Vi lever alle i en og samme flokk. Med våre gleder, med våre sorger.
         Vi er individer, avhengige av hverandre – i det enkle og utfordrende. En del av samme livsprosjekt.
         Selv om du føler deg aleine, er du ikke aleine. Dette er en testversjon under arbeid. Historiene og fagfolkene er fiktive.
