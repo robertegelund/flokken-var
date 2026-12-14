@@ -224,21 +224,12 @@
         font-weight: 400;
     }
 
-    .historie-kategori-valg:has(:focus-visible) {
-        outline: 0.25rem solid #005fcc;
-        outline-offset: 0.2rem;
-    }
-
     .historie-kategori-valg input {
         width: 1.8rem;
         height: 1.8rem;
         margin: 0;
         accent-color: #1f5f8b;
         cursor: pointer;
-    }
-
-    .historie-kategori-valg input:focus-visible {
-        outline: none;
     }
 
     input[type="file"] {
