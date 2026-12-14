@@ -25,7 +25,8 @@
     dialog {
         width: min(92vw, 70rem);
         max-height: 88dvh;
-        margin: auto;
+        /* Litt over midten, slik at modalen ikke havner lavt på store skjermer. */
+        margin: 6dvh auto auto;
         padding: 0;
         border: none;
         border-radius: 0.4rem;
