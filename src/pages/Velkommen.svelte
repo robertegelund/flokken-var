@@ -78,4 +78,8 @@
         text-decoration: none;
     }
 
+    /* Luft mellom introteksten og lenkene. */
+    .lenke-knapp:first-of-type {
+        margin-top: 1em;
+    }
 </style>
