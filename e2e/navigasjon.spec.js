@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test"
 
 test("tilbake- og fremknappene i nettleseren følger klientruteren", async ({ page }) => {
     await page.goto("/")
-    await page.getByRole("link", { name: /Les andres og del dine egne historier/ }).click()
+    await page.getByRole("link", { name: /Les og del historier/ }).click()
     await expect(page).toHaveURL(/\/historier$/)
     await page.getByRole("link", { name: "Fagfolk", exact: true }).click()
     await expect(page).toHaveURL(/\/fagfolk$/)
@@ -81,8 +81,28 @@ test("pekeren kan flyttes gradvis fra «Historiene» ned i undermenyen og klikke
     await expect(page).toHaveURL(/\/historier$/)
 })
 
-test("undersidene vises fast på mobil", async ({ page }) => {
+test("hamburgermenyen på mobil åpnes og lukkes, og undersidene vises fast under hovedpunktet", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 })
     await page.goto("/tall")
+    const knapp = page.getByRole("button", { name: "Meny" })
+    const historiene = page.getByRole("link", { name: "Historiene" })
+    await expect(knapp).toHaveAttribute("aria-expanded", "false")
+    await expect(historiene).toBeHidden()
+
+    await knapp.click()
+    await expect(knapp).toHaveAttribute("aria-expanded", "true")
     await expect(page.locator(".undermeny > ul")).toHaveCSS("opacity", "1")
+    expect((await historiene.boundingBox()).height).toBeGreaterThanOrEqual(44)
+
+    // Escape lukker og gir fokus tilbake til knappen.
+    await historiene.focus()
+    await page.keyboard.press("Escape")
+    await expect(knapp).toHaveAttribute("aria-expanded", "false")
+    await expect(knapp).toBeFocused()
+
+    // Sidebytte lukker menyen.
+    await knapp.click()
+    await page.getByRole("link", { name: "Fagfolk" }).click()
+    await expect(page).toHaveURL(/\/fagfolk$/)
+    await expect(knapp).toHaveAttribute("aria-expanded", "false")
 })

@@ -36,14 +36,18 @@ test("hovedflyt: del historie med bilde, finn den, søk etter den og slett den",
     await expect(page.locator("article").filter({ hasText: tittel })).toHaveCount(0)
 })
 
-test("en historie kan åpnes og lukkes", async ({ page, request }) => {
+test("en historie åpnes i en modal som lukkes med Escape og knapp", async ({ page, request }) => {
     const tittel = `Åpne-lukke ${Date.now()}`
     await request.post("/api/stories", { data: { title: tittel, content: "Full tekst som vises når historien åpnes.", categories: ["Annet"] } })
     await page.goto(`/historier?sok=${encodeURIComponent(tittel)}`)
     const apne = page.getByRole("button", { name: new RegExp(tittel) }).first()
+    const modal = page.getByRole("dialog", { name: tittel })
     await apne.click()
-    await expect(apne).toHaveAttribute("aria-expanded", "true")
-    await expect(page.getByRole("region", { name: `Full historie: ${tittel}` })).toBeVisible()
-    await page.getByRole("button", { name: "Lukk historie" }).click()
-    await expect(page.getByRole("region", { name: `Full historie: ${tittel}` })).toHaveCount(0)
+    await expect(modal).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(modal).toHaveCount(0)
+    await expect(apne).toBeFocused()
+    await apne.click()
+    await modal.getByRole("button", { name: "Lukk" }).click()
+    await expect(modal).toHaveCount(0)
 })

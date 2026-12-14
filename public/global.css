@@ -127,32 +127,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 	border: 0;
 }
 
+/* Synlig kant med minst 3:1 kontrast (WCAG 1.4.11), slik at søket ser ut som et felt. */
 header input {
-	border: none;
-	outline: none;
+	width: min(100%, 26rem);
+	min-height: 4rem;
 	margin: 0;
+	padding: 0.4rem 1.6rem;
+	border: 0.15rem solid #767676;
+	border-radius: 2rem;
+	font-size: max(1.6rem, 0.65em);
 	text-align: center;
-}
-
-.lukk-detaljer-knapp {
-	width: 4rem;
-	height: 4rem;
-	border-radius: 50%;
-	background-color: #000;
-	border: 0.2rem solid white;
-	box-shadow: 0 0 0 0.15rem rgba(0, 0, 0, 0.6);
-	color: white;
-	font-size: 2rem;
-	font-weight: 700;
-	line-height: 1;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	position: absolute;
-	top: 1rem;
-	right: 1rem;
-	z-index: 100;
-	cursor: pointer;
 }
 
 ::-webkit-scrollbar {
@@ -163,4 +147,15 @@ header input {
 	header, nav, ul {
 		flex-direction: column;
 	}
+
+	/* Menyen og søket ligger under hverandre her, så søket trenger luft til innholdet. */
+	header {
+		row-gap: 1.6rem;
+		margin-bottom: 4rem;
+	}
+}
+
+/* Siden bak en åpen modal skal ikke rulle. */
+body:has(dialog[open]) {
+	overflow: hidden;
 }

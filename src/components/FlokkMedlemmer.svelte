@@ -5,7 +5,7 @@
 
 <section class="flokkmedlemmer-container">
 	{#each valgtFlokk as flokkmedlem (flokkmedlem.id)}
-		<FlokkMedlem flokkMedlemID={flokkmedlem.id} flokkMedlemData={flokkmedlem} />
+		<FlokkMedlem flokkMedlemData={flokkmedlem} />
 	{/each}
 </section>
 

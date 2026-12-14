@@ -1,10 +1,11 @@
 <script>
     import { slettHistorie } from "../utils/historie-handtering.js"
     import { harSlettenokkel } from "../utils/klient.js"
-    export let historieID, historieData, erApen, erSkjult, veksleApen, oppdaterHistorier
+    import Modal from "./Modal.svelte"
+    export let historieID, historieData, oppdaterHistorier
 
+    let erApen = false
     $: erMinHistorie = harSlettenokkel(historieID)
-    $: detaljerId = `historie-detaljer-${historieID}`
 
     const handterSlett = async () => {
         const suksess = await slettHistorie(historieID)
@@ -12,7 +13,7 @@
     }
 </script>
 
-<article class="flokk-historie" class:skjult={erSkjult} class:utvidet={erApen}>
+<article class="flokk-historie">
     {#if erMinHistorie}
         <button
             type="button"
@@ -33,9 +34,8 @@
     <button
         type="button"
         class="flokk-historie-trigger"
-        aria-expanded={erApen}
-        aria-controls={detaljerId}
-        on:click={veksleApen}
+        aria-haspopup="dialog"
+        on:click={() => erApen = true}
     >
         <h2 class="historie-tittel">{historieData.title}</h2>
 
@@ -53,31 +53,13 @@
     </button>
 
     {#if erApen}
-        <div id={detaljerId} class="historie-full" role="region" aria-label="Full historie: {historieData.title}">
-            <button type="button" on:click={veksleApen} class="lukk-detaljer-knapp" aria-label="Lukk historie">×</button>
-            <h2 class="historie-tittel">{historieData.title}</h2>
+        <Modal tittel={historieData.title} lukk={() => erApen = false}>
             <p>{historieData.content}</p>
-        </div>
-	{/if}
+        </Modal>
+    {/if}
 </article>
 
 <style>
-    .flokk-historie {
-        position: relative;
-    }
-
-    .flokk-historie.skjult {
-        display: none;
-    }
-
-    .flokk-historie.utvidet {
-        width: min(80vw, 70rem);
-    }
-
-    .flokk-historie.utvidet .flokk-historie-trigger .historie-tittel {
-        color: white;
-    }
-
     .flokk-historie-trigger {
         display: block;
         width: 100%;
@@ -138,14 +120,4 @@
         background-color: #8f1e17;
     }
 
-    .historie-full {
-        position: absolute; top: 0;
-        width: 100%; padding: 2rem;
-        padding-top: 7rem;
-		border-radius: 2px; z-index: 99;
-		font-size: 1.8rem; color: white;
-		line-height: calc(1.5 * 1.8rem);
-		background-color: rgba(0, 0, 0, 0.8);
-        overflow-y: scroll;
-	}
 </style>
