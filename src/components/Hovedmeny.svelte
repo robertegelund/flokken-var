@@ -104,6 +104,22 @@
         }
     }
 
+    /* Hamburgermenyen på mobil: større undersider og trykkflater på minst 44 px. */
+    @media (max-width: 640px) {
+        .undermeny ul {
+            font-size: 0.75em;
+        }
+
+        li, .undermeny li {
+            padding: 0;
+        }
+
+        a {
+            min-height: 4.4rem;
+            padding-top: 0.6rem;
+        }
+    }
+
     /* Nettbrett: hold hovedpunktene på linje selv om Historiene blir høyere. */
     @media (min-width: 641px) and (hover: none) {
         :global(nav > ul) {

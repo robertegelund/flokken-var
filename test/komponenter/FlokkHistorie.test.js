@@ -1,4 +1,4 @@
-import { test, expect, beforeEach, vi } from "vitest"
+import { test, expect, beforeEach, beforeAll, vi } from "vitest"
 import { render, screen } from "@testing-library/svelte"
 import userEvent from "@testing-library/user-event"
 import FlokkHistorie from "../../src/components/FlokkHistorie.svelte"
@@ -17,8 +17,13 @@ const historie = {
 }
 
 const vis = (props = {}) => render(FlokkHistorie, {
-    historieID: historie.id, historieData: historie, erApen: false, erSkjult: false,
-    veksleApen: vi.fn(), oppdaterHistorier: vi.fn(), ...props,
+    historieID: historie.id, historieData: historie, oppdaterHistorier: vi.fn(), ...props,
+})
+
+// jsdom mangler showModal()/close() på <dialog>.
+beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true }
+    HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event("close")) }
 })
 
 beforeEach(() => {
@@ -59,16 +64,11 @@ test("mislykket sletting oppdaterer ikke listen", async () => {
     expect(oppdaterHistorier).not.toHaveBeenCalled()
 })
 
-test("lukket historie har aria-expanded=false og viser ikke hele teksten", () => {
+test("historien åpnes i en modal med hele teksten, og lukkeknappen fjerner den", async () => {
     vis()
-    expect(screen.getByRole("button", { name: /En lang historie/, expanded: false })).toBeTruthy()
-    expect(screen.queryByRole("region")).toBeNull()
-})
-
-test("åpen historie viser hele teksten og en lukkeknapp", async () => {
-    const veksleApen = vi.fn()
-    vis({ erApen: true, veksleApen })
-    expect(screen.getByRole("region", { name: "Full historie: En lang historie" }).textContent).toContain(historie.content)
-    await userEvent.click(screen.getByRole("button", { name: "Lukk historie" }))
-    expect(veksleApen).toHaveBeenCalledOnce()
+    expect(screen.queryByRole("dialog")).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: /En lang historie/ }))
+    expect(screen.getByRole("dialog", { name: "En lang historie" }).textContent).toContain(historie.content)
+    await userEvent.click(screen.getByRole("button", { name: "Lukk" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
 })
