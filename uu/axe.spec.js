@@ -3,7 +3,7 @@ import { sjekkAxe, leggInnTestdata } from "./hjelpere.js"
 import { brukTesttall } from "../test/fixtures/helsetall.js"
 
 const sider = [
-    { sti: "/", navn: "Forside" },
+    { sti: "/", navn: "Forsiden" },
     { sti: "/historier", navn: "Historiene", venterPa: "UU-testhistorie" },
     { sti: "/historier/del-din-historie", navn: "Del din historie" },
     { sti: "/fagfolk", navn: "Fagfolkene", venterPa: "Testa" },

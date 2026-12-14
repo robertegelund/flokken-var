@@ -7,7 +7,7 @@ import SidenFinnesIkke from "./pages/SidenFinnesIkke.svelte"
 // Alle sidene og menystrukturen på ett sted. Nye undersider legges i `undersider` til sitt
 // hovedpunkt. Nye stier må også inn i netlify.toml (sjekkes i test/komponenter/sider.test.js).
 export const sider = [
-    { sti: "/", tittel: "Forside", komponent: Velkommen },
+    { sti: "/", tittel: "Forsiden", komponent: Velkommen },
     {
         sti: "/historier",
         tittel: "Historiene",

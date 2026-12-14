@@ -5,7 +5,7 @@ import { sider, finnSide } from "../../src/sider.js"
 const alleStier = sider.flatMap(side => [side.sti, ...(side.undersider ?? []).map(u => u.sti)])
 
 test("hovedsider og undersider får hver sin sidetittel", () => {
-    expect(finnSide("/").tittel).toBe("Forside")
+    expect(finnSide("/").tittel).toBe("Forsiden")
     expect(finnSide("/historier").tittel).toBe("Historiene")
     expect(finnSide("/historier/del-din-historie")).toMatchObject({ tittel: "Del din historie", side: { sti: "/historier" } })
     expect(finnSide("/tall").tittel).toBe("Tall om psykisk helse")

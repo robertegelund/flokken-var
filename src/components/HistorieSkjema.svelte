@@ -95,7 +95,7 @@
         <h2>Historien din er publisert</h2>
         <p>Takk for at du delte den. Nå kan andre lese den på Historiene-siden.</p>
         <a href="/historier" on:click={lenkeKlikk("/historier")}>Se historien din på Historiene-siden</a>
-        <button type="button" on:click={skrivNyHistorie}>Skriv en ny historie</button>
+        <button type="button" class="knapp" on:click={skrivNyHistorie}>Skriv en ny historie</button>
     </div>
 {:else}
 <form novalidate on:submit|preventDefault={sendInnHistorie}>
@@ -145,7 +145,7 @@
     {#if feilmelding}
         <p class="feil" role="alert">{feilmelding}</p>
     {/if}
-    <button disabled={senderInn}>{senderInn ? "Deler historien …" : "Del din historie"}</button>
+    <button class="knapp" disabled={senderInn}>{senderInn ? "Deler historien …" : "Del din historie"}</button>
 </form>
 {/if}
 
@@ -253,29 +253,10 @@
         background: #eaf2f8;
     }
 
-    /* Hovedknappen: hvit tekst på #1f5f8b gir 6,8:1. */
     button {
         align-self: center;
         min-width: 20rem;
         margin: 1rem 0 2.5rem;
-        padding: 1.2rem 3rem;
-        border: none;
-        border-radius: 99rem;
-        background: #1f5f8b;
-        color: #fff;
-        font-weight: 400;
-        cursor: pointer;
-        transition: background-color 0.15s;
-    }
-
-    button:not(:disabled):hover {
-        background: #174a6d;
-    }
-
-    button:disabled {
-        background: #8aa9c0;
-        color: #fff;
-        cursor: progress;
     }
 
     .pakrevd {

@@ -163,7 +163,7 @@
     }
 
     h2 button:hover {
-        background: #f2f6fb;
+        background: #eaf2f8;
     }
 
     h2 button:hover .tittel {
@@ -172,7 +172,7 @@
 
     .pil {
         flex: none;
-        color: #1b64be;
+        color: #1f5f8b;
         transition: transform 0.15s;
     }
 
