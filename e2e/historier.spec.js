@@ -48,6 +48,6 @@ test("en historie åpnes i en modal som lukkes med Escape og knapp", async ({ pa
     await expect(modal).toHaveCount(0)
     await expect(apne).toBeFocused()
     await apne.click()
-    await page.getByRole("button", { name: "Lukk" }).click()
+    await modal.getByRole("button", { name: "Lukk" }).click()
     await expect(modal).toHaveCount(0)
 })
