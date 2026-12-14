@@ -127,10 +127,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 	border: 0;
 }
 
+/* Synlig kant med minst 3:1 kontrast (WCAG 1.4.11), slik at søket ser ut som et felt. */
 header input {
-	border: none;
-	outline: none;
+	width: min(100%, 32rem);
+	min-height: 4.4rem;
 	margin: 0;
+	padding: 0.6rem 1.8rem;
+	border: 0.2rem solid #767676;
+	border-radius: 2.2rem;
 	text-align: center;
 }
 
