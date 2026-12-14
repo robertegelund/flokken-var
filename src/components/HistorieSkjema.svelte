@@ -103,7 +103,7 @@
 
     {#if Object.keys(feil).length}
         <div class="feiloppsummering" role="alert" tabindex="-1" bind:this={feiloppsummering}>
-            <h2>Noe mangler før historien kan publiseres</h2>
+            <h2>Litt mangler før du kan publisere</h2>
             <ul>
                 {#each Object.entries(feil) as [id, tekst] (id)}
                     <li><a href="#{id}" on:click={fokuserFelt(id)}>{tekst}</a></li>
@@ -226,10 +226,25 @@
         border-bottom: solid 0.3rem #a80000;
     }
 
+    /* Rolig bakgrunn og bare en kantlinje til venstre, men fortsatt tydelig rødt (3:1 mot hvitt). */
     .feiloppsummering {
-        border: solid 0.3rem #a80000;
+        border-left: solid 0.6rem #a80000;
+        background: #fdf4f3;
         padding: 1.5rem 2rem;
         margin-bottom: 3rem;
+    }
+
+    .feiloppsummering ul {
+        display: block;
+        margin: 0;
+        padding-left: 2rem;
+        font-size: 1.6rem;
+        list-style: disc;
+    }
+
+    .feiloppsummering li {
+        padding: 0;
+        text-align: left;
     }
 
     .feiloppsummering h2, .historie-er-delt h2 {
@@ -238,7 +253,8 @@
     }
 
     .feiloppsummering a {
-        color: #a80000;
+        color: inherit;
+        text-decoration: underline;
     }
 
     .historie-er-delt {
