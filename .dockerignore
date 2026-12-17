@@ -1,0 +1,3 @@
+# Imaget inneholder bare verktøyene (se Dockerfile). Koden monteres inn av compose.yaml, så ingenting
+# fra mappen trengs ved bygging. Da sendes heller ikke .git, .env eller node_modules til Docker.
+*
