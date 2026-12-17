@@ -1,7 +1,10 @@
 name: CI
 
-# Kjører på pull requests mot master før merge. Kan også startes for hånd på en gren.
+# Kjører ved push til master og for pull requests mot master. En gren uten pull request kan
+# startes for hånd (Actions → CI → Run workflow).
 on:
+  push:
+    branches: [master]
   pull_request:
     branches: [master]
   workflow_dispatch:
@@ -9,9 +12,11 @@ on:
 permissions:
   contents: read
 
+# En ny push til en pull request stopper kjøringen som pågår. På master får hver kjøring gå
+# ferdig, så hver commit der har et resultat.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Standard for alle prosjektene: lockfil, sårbarhetssjekk, lint, typesjekk, tester med dekningsgrad, bygg.
