@@ -89,7 +89,7 @@ e2e/            ende-til-ende-tester (Playwright)
 | CodeQL (sikkerhetsanalyse) | GitHub (standardoppsett i repoinnstillingene) | |
 | Visuell og manuell UU-vurdering (kontrast i bilder, skjermleser, forståelig tekst) | Lokalt eller i Deploy Preview | |
 
-GitHub Actions kjører CI på pull requests mot master før merge, og kan startes for hånd på en gren under Actions (Run workflow). Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
+GitHub Actions kjører CI ved push til master og på pull requests mot master før merge, og kan startes for hånd på en gren under Actions (Run workflow). Når det finnes en PR, får den også en Netlify Deploy Preview med egen lenke. Previewen har sin egen databasegren, kopiert fra produksjon, så endringer der påvirker ikke produksjonsdatabasen.
 
 ## API
 
