@@ -2,13 +2,13 @@
     import { slettHistorie } from "../utils/historie-handtering.js"
     import { harSlettenokkel } from "../utils/klient.js"
     import Modal from "./Modal.svelte"
-    export let historieID, historieData, oppdaterHistorier
+    export let historieData, oppdaterHistorier
 
     let erApen = false
-    $: erMinHistorie = harSlettenokkel(historieID)
+    $: erMinHistorie = harSlettenokkel(historieData.id)
 
     const handterSlett = async () => {
-        const suksess = await slettHistorie(historieID)
+        const suksess = await slettHistorie(historieData.id)
         if (suksess) oppdaterHistorier()
     }
 </script>

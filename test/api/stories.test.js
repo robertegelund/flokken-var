@@ -33,6 +33,8 @@ for (const [navn, body] of [
     ["mangler kategorier", { title: "T", content: "I", categories: [] }],
     ["feil type på tittel", { title: 42, content: "I", categories: ["A"] }],
     ["kategorier er ikke en liste", { title: "T", content: "I", categories: "A" }],
+    ["bilde fra en annen adresse", { ...gyldig, imageUrl: "https://example.com/sporing.jpg" }],
+    ["bildesti utenfor /api/pictures", { ...gyldig, imageUrl: "/api/pictures/../stories" }],
 ]) {
     test(`POST gir 400 ved ${navn}`, async () => {
         const svar = await kall(stories, "POST", "/api/stories", { body, headers: { "content-type": "application/json" } })

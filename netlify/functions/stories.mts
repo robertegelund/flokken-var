@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/functions";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { desc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
@@ -16,6 +16,11 @@ const offentligeFelter = {
   imageDescription: stories.imageDescription,
   publishedAt: stories.publishedAt,
 };
+
+// Bare bilder lastet opp til /api/pictures. En ekstern adresse ville latt avsenderen se
+// IP-adressen til alle som leser historien.
+const bildePrefix = "/api/pictures/";
+const egetBilde = /^\/api\/pictures\/[\w.-]+$/;
 
 export default async (req: Request, context: Context) => {
   const id = context.params.id;
@@ -48,7 +53,6 @@ export default async (req: Request, context: Context) => {
     // Tekstfelt som ikke er strenger, behandles som tomme, og alt trimmes,
     // slik at feil type gir 400 i stedet for databasefeil (500).
     const tekst = (verdi: unknown) => (typeof verdi === "string" ? verdi.trim() : "");
-    const { publishedAt } = body ?? {};
     const title = tekst(body?.title);
     const content = tekst(body?.content);
     const categories = Array.isArray(body?.categories) ? body.categories.map(tekst).filter(Boolean) : [];
@@ -58,11 +62,9 @@ export default async (req: Request, context: Context) => {
     if (!title || !content || categories.length === 0) {
       return new Response("title, content and categories are required", { status: 400 });
     }
-
-    // Optional: lets migrated/imported stories keep their original publish
-    // date instead of defaulting to now(). Ignored if missing or invalid.
-    const parsedPublishedAt = publishedAt ? new Date(publishedAt) : null;
-    const gyldigPublishedAt = parsedPublishedAt && !Number.isNaN(parsedPublishedAt.getTime()) ? parsedPublishedAt : undefined;
+    if (imageUrl && !egetBilde.test(imageUrl)) {
+      return new Response("imageUrl must be an uploaded picture", { status: 400 });
+    }
 
     // Generated server-side, never trusted from the client: this is the only
     // credential that authorizes deleting the story later (see DELETE below).
@@ -77,7 +79,6 @@ export default async (req: Request, context: Context) => {
         imageUrl: imageUrl || null,
         imageDescription: imageDescription || null,
         createdBy: slettenokkel,
-        ...(gyldigPublishedAt ? { publishedAt: gyldigPublishedAt } : {}),
       })
       .returning(offentligeFelter);
 
@@ -101,7 +102,9 @@ export default async (req: Request, context: Context) => {
     if (!story) {
       return new Response("Not found", { status: 404 });
     }
-    if (story.createdBy !== slettenokkel) {
+    const a = Buffer.from(slettenokkel);
+    const b = Buffer.from(story.createdBy ?? "");
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
       return new Response("Forbidden", { status: 403 });
     }
 
@@ -109,7 +112,6 @@ export default async (req: Request, context: Context) => {
 
     // Slett også bildet, ellers blir det liggende igjen i Blobs. Feiler det,
     // er historien likevel slettet.
-    const bildePrefix = "/api/pictures/";
     if (story.imageUrl?.startsWith(bildePrefix)) {
       try {
         await getStore("pictures").delete(story.imageUrl.slice(bildePrefix.length));
