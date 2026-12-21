@@ -17,7 +17,7 @@ const historie = {
 }
 
 const vis = (props = {}) => render(FlokkHistorie, {
-    historieID: historie.id, historieData: historie, oppdaterHistorier: vi.fn(), ...props,
+    historieData: historie, oppdaterHistorier: vi.fn(), ...props,
 })
 
 // jsdom mangler showModal()/close() på <dialog>.

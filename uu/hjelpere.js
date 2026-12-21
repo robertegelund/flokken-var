@@ -2,7 +2,7 @@ import { expect } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 
 // Kriteriene i WCAG 2.0 og 2.1, nivå A og AA, som forskriften om universell utforming av IKT krever.
-export const WCAG_21_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+const WCAG_21_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
 
 export const sjekkAxe = async (page) => {
     const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()

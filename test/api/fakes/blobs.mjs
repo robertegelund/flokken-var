@@ -10,7 +10,6 @@ export const getStore = (navn) => {
         get: async (key) => (lager.has(key) ? JSON.parse(lager.get(key).data) : null),
         getWithMetadata: async (key) => lager.get(key) ?? null,
         delete: async (key) => { lager.delete(key) },
-        list: async () => ({ blobs: [...lager.keys()].map(key => ({ key })) }),
     }
 }
 

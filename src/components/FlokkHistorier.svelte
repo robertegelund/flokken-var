@@ -7,7 +7,6 @@
 <section class="flokkhistorier-container">
     {#each valgteFlokkHistorier as historie (historie.id)}
         <FlokkHistorie
-            historieID={historie.id}
             historieData={historie}
             {oppdaterHistorier}
         />
