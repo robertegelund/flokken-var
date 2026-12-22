@@ -53,6 +53,16 @@
         befolkningen, ikke om hvordan det går med den enkelte.
     </p>
 
+    <!-- Over tallene, så telefonnumrene er synlige med en gang og ikke flytter seg når tallene kommer. -->
+    <aside class="hjelp" aria-labelledby="hjelp-tittel">
+        <h2 id="hjelp-tittel">Trenger du noen å snakke med?</h2>
+        <ul>
+            {#each hjelpetelefoner as { nummer, tekst } (nummer)}
+                <li><a href="tel:{nummer.replaceAll(' ', '')}">{nummer}</a> {tekst}</li>
+            {/each}
+        </ul>
+    </aside>
+
     <div aria-live="polite">
         {#if laster}
             <p>Henter tall …</p>
@@ -100,15 +110,6 @@
     {#each indikatorer as indikator (indikator.id)}
         <Indikator {indikator} {fylke} apen={apne.has(indikator.id)} veksle={() => veksle(indikator.id)} />
     {/each}
-
-    <aside class="hjelp" aria-labelledby="hjelp-tittel">
-        <h2 id="hjelp-tittel">Trenger du noen å snakke med?</h2>
-        <ul>
-            {#each hjelpetelefoner as { nummer, tekst } (nummer)}
-                <li><a href="tel:{nummer.replaceAll(' ', '')}">{nummer}</a> {tekst}</li>
-            {/each}
-        </ul>
-    </aside>
 </section>
 
 <style>

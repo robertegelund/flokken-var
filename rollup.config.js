@@ -52,8 +52,10 @@ function htmlSider() {
 		name: 'html-sider',
 		writeBundle() {
 			const mal = readFileSync('src/index.html', 'utf8');
-			for (const [sti, { tittel, beskrivelse }] of ruter) {
-				const verdier = { tittel: dokumenttittel(tittel), beskrivelse, url: nettsted + sti };
+			for (const [sti, { tittel, beskrivelse, api }] of ruter) {
+				// crossorigin må være med for at fetch() skal bruke det forhåndslastede svaret.
+				const preload = api ? `<link rel='preload' as='fetch' href='${api}' crossorigin>` : '';
+				const verdier = { tittel: dokumenttittel(tittel), beskrivelse, url: nettsted + sti, preload };
 				const fil = sti === '/' ? 'index' : `build/${sti.slice(1).replaceAll('/', '-')}`;
 				writeFileSync(`public/${fil}.html`, mal.replace(/%(\w+)%/g, (_, navn) => verdier[navn]));
 			}
