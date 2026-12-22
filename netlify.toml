@@ -1,23 +1,23 @@
-# Kjente sider svarer 200, alt annet 404 (forsiden er index.html selv). Stiene må stemme med
+# Kjente sider svarer 200 med hver sin HTML-fil fra bygget, alt annet 404 (forsiden er index.html selv). Stiene må stemme med
 # src/sider.js, det sjekkes i test/komponenter/sider.test.js.
 [[redirects]]
   from = "/historier"
-  to = "/index.html"
+  to = "/build/historier.html"
   status = 200
 
 [[redirects]]
   from = "/historier/del-din-historie"
-  to = "/index.html"
+  to = "/build/historier-del-din-historie.html"
   status = 200
 
 [[redirects]]
   from = "/fagfolk"
-  to = "/index.html"
+  to = "/build/fagfolk.html"
   status = 200
 
 [[redirects]]
   from = "/tall"
-  to = "/index.html"
+  to = "/build/tall.html"
   status = 200
 
 [[redirects]]

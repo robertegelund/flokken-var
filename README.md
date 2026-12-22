@@ -53,7 +53,7 @@ Databaseskjemaet ligger i `db/schema.ts`. Nye migrasjoner lages med `npx drizzle
 | API | Netlify Functions (`netlify/functions/`) |
 | Database | Netlify Database (PostgreSQL) med Drizzle ORM og drizzle-kit-migrasjoner |
 | Bildelagring | Netlify Blobs |
-| Hosting | Netlify (alle stier sendes til `index.html`, se `netlify.toml`) |
+| Hosting | Netlify (hver side har sin HTML-fil fra bygget, se `netlify.toml`) |
 
 ## Prosjektstruktur
 
@@ -67,7 +67,7 @@ netlify/
   functions/    API (stories, flokkmedlemmer, pictures, helsedata)
   database/     SQL-migrasjoner
 db/             Drizzle-skjema og databaseklient
-public/         index.html og global.css
+public/         global.css, robots.txt og bilder (index.html, sitemap.xml og build/ lages av bygget)
 test/           enhets- og API-tester (node --test), komponenter/ (Vitest), fixtures/ (faste helsetall)
 uu/             tester for universell utforming (Playwright og axe)
 e2e/            ende-til-ende-tester (Playwright)

@@ -7,3 +7,6 @@
 /playwright-report/
 /test-results/
 /coverage/
+# Lages av bygget (htmlSider i rollup.config.js)
+/public/index.html
+/public/sitemap.xml

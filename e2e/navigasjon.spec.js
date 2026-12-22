@@ -6,11 +6,11 @@ test("tilbake- og fremknappene i nettleseren følger klientruteren", async ({ pa
     await expect(page).toHaveURL(/\/historier$/)
     await page.getByRole("link", { name: "Fagfolkene" }).click()
     await expect(page).toHaveURL(/\/fagfolk$/)
-    await expect(page).toHaveTitle("Fagfolkene – Flokken vår.")
+    await expect(page).toHaveTitle("Fagfolk innen psykisk helse – Flokken vår")
 
     await page.goBack()
     await expect(page).toHaveURL(/\/historier$/)
-    await expect(page).toHaveTitle("Historiene – Flokken vår.")
+    await expect(page).toHaveTitle("Historier om livet og psykisk helse – Flokken vår")
     await page.goBack()
     await expect(page).toHaveURL(/\/$/)
     await page.goForward()
@@ -27,7 +27,7 @@ for (const sti of ["/finnes/ikke", "/historier/finnes-ikke"]) {
         const svar = await page.goto(sti)
         expect(svar.status()).toBe(404)
         await expect(page.getByRole("heading", { name: "Siden finnes ikke" })).toBeVisible()
-        await expect(page).toHaveTitle("Side ikke funnet – Flokken vår.")
+        await expect(page).toHaveTitle("Side ikke funnet – Flokken vår")
     })
 }
 
@@ -35,7 +35,7 @@ test("direkte lenke til en underside virker (SPA-omdirigering)", async ({ page }
     const svar = await page.goto("/historier/del-din-historie")
     expect(svar.status()).toBe(200)
     await expect(page.getByRole("button", { name: "Del din historie" })).toBeVisible()
-    await expect(page).toHaveTitle("Del din historie – Flokken vår.")
+    await expect(page).toHaveTitle("Del din historie – Flokken vår")
 })
 
 test("undersider ligger under hovedpunktet sitt i menyen", async ({ page }) => {

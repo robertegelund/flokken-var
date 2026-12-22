@@ -66,8 +66,8 @@ jobs:
           persist-credentials: false
 
       # Containeren kjører som uid 1000, runneren som 1001.
-      - name: Gi containerbrukeren skrivetilgang til byggmappen
-        run: mkdir -p public/build && chmod a+w public/build
+      - name: Gi containerbrukeren skrivetilgang til mappene bygget skriver til
+        run: mkdir -p public/build && chmod a+w public public/build
 
       - name: Start dev-miljøet i Docker
         run: docker compose up --build -d
@@ -123,8 +123,8 @@ jobs:
       # Før Docker: containeren lager ellers node_modules-mappen på verten som root.
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Gi containerbrukeren skrivetilgang til byggmappen
-        run: mkdir -p public/build && chmod a+w public/build
+      - name: Gi containerbrukeren skrivetilgang til mappene bygget skriver til
+        run: mkdir -p public/build && chmod a+w public public/build
       - name: Start dev-miljøet i Docker
         run: docker compose up --build -d
       - name: Vent på appen
