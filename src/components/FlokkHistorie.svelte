@@ -79,6 +79,9 @@
 
     .historie-bilde {
         width: 100%;
+        /* Plassen er satt av før bildet er lastet, så teksten under ikke flytter seg. Hele bildet vises. */
+        aspect-ratio: 3 / 2;
+        object-fit: contain;
         border-radius: .5rem;
         margin-bottom: 0.8rem;
     }

@@ -29,3 +29,10 @@ test("alle stier i menyen svarer 200 i netlify.toml", () => {
         expect(toml).toContain(`from = "${sti}"\n  to = "/build/${sti.slice(1).replaceAll("/", "-")}.html"\n  status = 200`)
     }
 })
+
+test("sidene der innholdet venter på API-et, forhåndslaster det", () => {
+    expect([...ruter].filter(([, { api }]) => api).map(([sti, { api }]) => [sti, api])).toEqual([
+        ["/historier", "/api/stories"],
+        ["/fagfolk", "/api/flokkmedlemmer"],
+    ])
+})
