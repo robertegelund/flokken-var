@@ -69,3 +69,27 @@ test("grafene er lukket til de åpnes, og det som er åpnet forblir åpent når 
     await knapp.click()
     await expect(page.locator("figure")).toHaveCount(0)
 })
+
+for (const [utfall, svar] of [["er ferdig", (rute) => rute.fallback()], ["feiler", (rute) => rute.abort()]]) {
+    test(`hjelpetelefonene vises når hentingen av tallene ${utfall}, uten at innholdet flytter seg`, async ({ page }) => {
+        let slipp
+        const sluppet = new Promise((resolve) => { slipp = resolve })
+        await page.route("**/api/helsedata", async (rute) => {
+            await sluppet
+            await svar(rute)
+        })
+        await page.goto("/tall")
+        await expect(page.getByText("Henter tall …")).toBeVisible()
+        const hjelp = page.getByRole("complementary", { name: "Trenger du noen å snakke med?" })
+        await expect(hjelp).toHaveCount(0)
+
+        slipp()
+        await expect(hjelp).toBeVisible()
+        const cls = await page.evaluate(() => new Promise((resolve) => {
+            new PerformanceObserver((liste) => resolve(liste.getEntries().reduce((sum, { value }) => sum + value, 0)))
+                .observe({ type: "layout-shift", buffered: true })
+            setTimeout(() => resolve(0), 500)
+        }))
+        expect(cls).toBeLessThan(0.1)
+    })
+}
