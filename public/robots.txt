@@ -1,0 +1,6 @@
+# Historiene og bildene folk deler, skal ikke ligge igjen hos søkemotorer etter at de er slettet.
+User-agent: *
+Disallow: /api/stories
+Disallow: /api/pictures
+
+Sitemap: https://flokken-var.netlify.app/sitemap.xml

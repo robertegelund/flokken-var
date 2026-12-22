@@ -159,6 +159,8 @@
     }
 
     .hjelp a {
+        display: inline-block;
+        padding: 1rem 0;
         font-weight: 400;
         text-decoration: underline;
     }

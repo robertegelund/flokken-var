@@ -1,11 +1,24 @@
 <script>
 	import { rute, naviger, settSokIUrl } from "./utils/router.js"
-	import { finnSide } from "./sider.js"
+	import { finnSide, dokumenttittel } from "./sider.js"
 	import { tick } from "svelte"
 	import Hovedmeny from "./components/Hovedmeny.svelte"
+	import Velkommen from "./pages/Velkommen.svelte"
+	import Historier from "./pages/Historier.svelte"
+	import Flokken from "./pages/Flokken.svelte"
+	import Tall from "./pages/Tall.svelte"
+	import SidenFinnesIkke from "./pages/SidenFinnesIkke.svelte"
 
-	$: ({ side, tittel, komponent } = finnSide($rute.path))
-	$: document.title = `${tittel} – Flokken vår.`
+	// Hovedsidens sti -> komponent. Undersider bruker komponenten til hovedsiden.
+	const komponenter = { "/": Velkommen, "/historier": Historier, "/fagfolk": Flokken, "/tall": Tall }
+
+	$: ({ side, tittel } = finnSide($rute.path))
+	$: document.title = dokumenttittel(tittel)
+
+	// Delingsknappen i mobilnettlesere kan bruke canonical, så den må følge med ved sidebytte.
+	/** @type {HTMLLinkElement} */
+	const canonical = document.querySelector("link[rel=canonical]")
+	$: canonical.href = new URL($rute.path, canonical.href).href
 
 	// Søket gjelder hele listen, så vi bytter til den når brukeren skriver, ikke når feltet
 	// får fokus. Kontekstbytte ved fokus bryter WCAG 3.2.1 Ved fokus.
@@ -55,7 +68,7 @@
 {/if}
 
 <main>
-	<svelte:component this={komponent} />
+	<svelte:component this={komponenter[side?.sti] ?? SidenFinnesIkke} />
 </main>
 
 <style>

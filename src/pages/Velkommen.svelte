@@ -73,8 +73,9 @@
         color: inherit;
         display: block;
         text-align: left;
-        margin: 0;
-        padding: 0;
+        /* Trykkflater på minst 44 px med luft mellom (WCAG 2.5.8 krever 24 px). */
+        margin: 0.4em 0 0;
+        padding: 0.4em 0;
         text-decoration: none;
     }
 

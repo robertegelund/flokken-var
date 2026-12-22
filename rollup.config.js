@@ -5,6 +5,8 @@ import commonjs from '@rollup/plugin-commonjs';
 import livereload from 'rollup-plugin-livereload';
 import terser from '@rollup/plugin-terser';
 import { spawn } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { ruter, dokumenttittel } from './src/sider.js';
 
 const production = !process.env.ROLLUP_WATCH;
 
@@ -30,6 +32,7 @@ export default {
 			exportConditions: ['browser']
 		}),
 		commonjs(),
+		htmlSider(),
 		// I utvikling: start sirv (npm run start) når første bygg er ferdig, og last siden på nytt ved endringer.
 		!production && serve(),
 		!production && livereload('public'),
@@ -39,6 +42,26 @@ export default {
 		clearScreen: false
 	}
 };
+
+// Lager en HTML-fil per side med egen tittel og beskrivelse, så de også når roboter som ikke kjører
+// JavaScript (som forhåndsvisning av delte lenker), og sitemap.xml.
+function htmlSider() {
+	const nettsted = 'https://flokken-var.netlify.app';
+
+	return {
+		name: 'html-sider',
+		writeBundle() {
+			const mal = readFileSync('src/index.html', 'utf8');
+			for (const [sti, { tittel, beskrivelse }] of ruter) {
+				const verdier = { tittel: dokumenttittel(tittel), beskrivelse, url: nettsted + sti };
+				const fil = sti === '/' ? 'index' : `build/${sti.slice(1).replaceAll('/', '-')}`;
+				writeFileSync(`public/${fil}.html`, mal.replace(/%(\w+)%/g, (_, navn) => verdier[navn]));
+			}
+			const urler = [...ruter.keys()].map((sti) => `<url><loc>${nettsted}${sti}</loc></url>`).join('');
+			writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urler}</urlset>`);
+		}
+	};
+}
 
 function serve() {
 	let started = false;

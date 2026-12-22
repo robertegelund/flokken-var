@@ -25,7 +25,7 @@ test("hovedmenyen kan brukes med tastatur, og fokus og tittel følger sidebyttet
     await page.keyboard.press("Enter")
     await expect(page).toHaveURL(/\/historier$/)
     await expect(page.locator("#hovedinnhold")).toBeFocused()
-    await expect(page).toHaveTitle("Historiene – Flokken vår.")
+    await expect(page).toHaveTitle("Historier om livet og psykisk helse – Flokken vår")
 })
 
 // 2.1.1 Tastatur, 2.4.7 Synlig fokus, 3.2.1 Ved fokus: alt på skjemasiden nås med Tab uten at siden bytter.
