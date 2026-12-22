@@ -1,7 +1,6 @@
 export const hentHelsedata = async () => {
     try {
-        // Tidsavbrudd, for hjelpetelefonene på siden vises først når hentingen er ferdig eller har feilet.
-        const respons = await fetch("/api/helsedata", { signal: AbortSignal.timeout(20_000) })
+        const respons = await fetch("/api/helsedata")
         return respons.ok ? await respons.json() : null
     } catch (error) {
         console.error(error)
